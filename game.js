@@ -302,7 +302,7 @@ const NA=['sari','budi','dewi','rian','nina','agus','putri','dimas','citra','bay
 NB=['putra','ayu','kusuma','wijaya','saputra','lestari','pratama','santoso','hidayat','nugraha','rahma','permata','utami','setiawan','maulana','ramadhan','anggraini','kurniawan','fauzi','salma','gaming','official','story','daily','vlog'];
 function genName(){const pk=a=>a[Math.random()*a.length|0];for(let i=0;i<60;i++){const a=pk(NA),b=pk(NB),n=Math.random()*100|0,k=Math.random()*6|0,nm=k==0?a+n:k==1?a+'_'+b:k==2?a+'.'+b:k==3?a+b+n:k==4?'its'+a+n:a+'_'+b+(n%10);if(!S.names.has(nm.toLowerCase()))return nm}return 'warga'+Math.random().toString(36).slice(2,7)}
 function fillTick(){if(S.vil.length>=Math.min(MAKS_WARGA,S.pop))return;const nm=genName();S.names.add(nm.toLowerCase());const v=addVil(false,nm,nm.toLowerCase(),false,true);v.auto=1}
-function payWage(v){if(v.me&&ME){ME.gaji=(ME.gaji|0)+GAJI;ME.sw=(ME.sw|0)+PASIF;ME.tot=(ME.tot|0)+PASIF;meSave();return}S.kas+=GAJI;S.gaji=(S.gaji|0)+GAJI;v.earn=(v.earn|0)+GAJI}
+function payWage(v){if(v.me&&ME){ME.gaji=(ME.gaji|0)+GAJI;ME.sw=(ME.sw|0)+PASIF;ME.tot=(ME.tot|0)+PASIF;meSave();return}S.gaji=(S.gaji|0)+GAJI;v.earn=(v.earn|0)+GAJI}
 function relabel(v){drawLabel(v.lb,(v.me?(ME&&ME.ok?'⭐ ':'🕒 '):'')+(v.occ?JOBS[v.occ].ic+' ':'')+((v.me&&ME&&ME.nm)?ME.nm:v.name))}
 function employ(v,k){if(v.inside)keluarRumah(v);v.occ=k;v.w={st:'idle',n:null,s:null,c:0,t:0,f:0};v.act=null;v.face=null;relabel(v)}
 function unemploy(v){v.occ=null;v.w=null;v.g.userData.cr.visible=false;v.wait=1;relabel(v)}
@@ -381,7 +381,7 @@ const T=target();if(!T)return;const tp=T[0],src=T[1],d=DEF[tp];if(!aff(d))return
 if(!pos){if(src=='b')S.noBalai=1;adv();return}
 Object.entries(d.c).forEach(([k,v])=>k=='kas'?S.kas-=v:S.res[k]-=v);const b=addB(tp,pos[0],pos[1],false);assign(b);adv();log(`🏗️ Warga mulai membangun ${d.n}`);fl(`🏗️ ${d.n}`,'#fff')}
 function produce(d){const P=S.prod;P.a+=d;P.b+=d;if(P.a>=6){P.a=0;const f=cntD('ladang'),k=cntD('kincir');if(f)S.res.makanan+=f+Math.ceil(f*k*.15)}
-if(P.b>=10){P.b=0;S.kas+=cntD('pasar')*3;S.res.bahan+=cntD('sekolah')}}
+if(P.b>=10){P.b=0;S.res.bahan+=cntD('sekolah')}}
 const sehat=()=>Math.round(50+50*Math.min(1,(cntD('puskesmas')*30+cntD('sumur')*6+cntD('taman')*8)/Math.max(1,S.pop)));
 function demo(){if(!OWNER)return;const b=$('dm');if(demoT){clearInterval(demoT);demoT=null;b.textContent='▶ Mode Demo';return}b.textContent='⏸ Stop Demo';
 const ids=['rumah ya','bikin pasar dong','menara jaga','kincir angin','kastil raja!','kebun sayur','lumbung besar','butuh puskesmas','sekolah dong','taman kota'],us=['@sari','@budi','@dewi','@rian','@nina'],nm=['sari','budi','dewi','rian','nina','agus','putri','dimas','citra','bayu','wulan','fajar','lina','hendra','maya'];
@@ -516,7 +516,7 @@ const IGOWN=typeof OWNER_IG!='undefined'?String(OWNER_IG).replace(/^@/,'').trim(
 let ME=null;try{ME=JSON.parse(localStorage.getItem('wpl_me')||'null')}catch(_){}
 const cleanIG=t=>String(t||'').trim().replace(/^@/,'').toLowerCase(),validIG=u=>/^[a-z0-9._]{1,30}$/.test(u),normCode=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,''),vhash=(u,c)=>sha256s('wpl-ig|'+u+'|'+normCode(c));
 const meNo=u=>'WPL-'+sha256s('wpl-no|'+u).slice(0,6).toUpperCase();
-function meSave(){try{ME?localStorage.setItem('wpl_me',JSON.stringify({u:ME.u,code:ME.code,t:ME.t,k:ME.k,t2:ME.t2,gaji:ME.gaji|0,xp:ME.xp|0,jb:ME.jb||'',nm:ME.nm||'',sw:ME.sw|0,tot:ME.tot|0,cut:ME.cut||'',inv:ME.inv||{},tx:(ME.tx||[]).slice(-40),ms:ME.ms||null,off:ME.off?1:0,hx:ME.hx,hy:ME.hy,fo:ME.fo?1:0})):localStorage.removeItem('wpl_me')}catch(_){}}
+function meSave(){try{ME?localStorage.setItem('wpl_me',JSON.stringify({u:ME.u,code:ME.code,t:ME.t,k:ME.k,t2:ME.t2,gaji:ME.gaji|0,xp:ME.xp|0,jb:ME.jb||'',nm:ME.nm||'',sw:ME.sw|0,tot:ME.tot|0,cut:ME.cut||'',inv:ME.inv||{},tx:(ME.tx||[]).slice(-40),ms:ME.ms||null,off:ME.off?1:0,hx:ME.hx,hy:ME.hy,fo:ME.fo?1:0,se:ME.se|0})):localStorage.removeItem('wpl_me')}catch(_){}}
 /* tanda tangan digital Pak Bani (ECDSA P-256): kunci privat hanya ada di perangkat Pak Bani, kunci publik ada di config.js */
 const B64=u=>btoa(String.fromCharCode(...u)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const UB64=t=>Uint8Array.from(atob(String(t).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
@@ -656,7 +656,7 @@ let tapN=0,tapT=0;$('own').addEventListener('click',()=>{const n=performance.now
 if(!OWNER&&/pemilik/.test(location.hash+location.search))setTimeout(ownerLogin,400);
 /* ====================== v3.8 • PROFIL, HUD PEMAIN, SALDO SWP, RUMAH MODERN ======================
    Semua angka yang boleh diubah ada di baris const di bawah ini. */
-const SW0=25000,POT=5000,PASIF=150,LVMAX=100,KAS_RP=1000;   // saldo awal (SWP) • potongan harian • gaji pasif per siklus kerja karakter di kota • level maksimum
+const SW0=25000,POT=5000,PASIF=30,LVMAX=100,KAS_RP=1000;   // saldo awal (SWP) • potongan harian • gaji pasif per siklus kerja karakter di kota • level maksimum
 const HARI=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
 const JAB=[[1,'Pendatang Baru','🧳','#9fb4d0'],[10,'Magang','📘','#7fd6ff'],[20,'Warga Lokal','🏡','#9ff59a'],[30,'Manager','💼','#ffd36a'],[50,'Orang Kaya','💎','#ff9ad5'],[60,'Donatur','🎗️','#ffe14d']];
 const jabOf=L=>{let j=JAB[0];for(const q of JAB)if(L>=q[0])j=q;return j};
@@ -684,8 +684,8 @@ function potongHarian(){if(!ME)return;const t=dayKey();if(!ME.cut){ME.cut=t;meSa
   kk=Math.round(tot/KAS_RP);if(kk>0){if(!OWNER&&PJ_DB())pjAntri(t,ME.u,kk);else if(typeof S!='undefined'&&S){S.kas+=kk;log(`🏦 Pajak harian @${ME.u}: Kas Desa +${kk}`,'#ffd36a');if(OWNER){save();ghKick()}}}}meSave();
  toast((tot>=POT*n?`💸 Potongan harian ${rp(tot)}`:`💸 Potongan harian ${rp(tot)} (saldo tidak cukup)`)+(kk?` → Kas Desa +${kk}`:'')+` • Saldo ${rp(ME.sw)}`)}
 let meT=0;
-let pjS=0;
-function meTick(){const n=performance.now();if(n-meT<1000)return;meT=n;if(OWNER)pjTarik();else if(n-pjS>30000){pjS=n;pjKirim()}if(!ME)return;potongHarian();if(ME.ms&&ME.ms.d!=dayKey())msFix()}
+let pjS=0,meSv=0;
+function meTick(){const n=performance.now();if(n-meT<1000)return;meT=n;if(OWNER)pjTarik();else if(n-pjS>30000){pjS=n;pjKirim()}if(!ME)return;ME.se=Date.now();if(n-meSv>30000){meSv=n;meSave()}potongHarian();if(ME.ms&&ME.ms.d!=dayKey())msFix()}
 /* misi harian */
 function msFix(){if(!ME)return;const d=dayKey();if(!ME.ms||ME.ms.d!=d)ME.ms={d,p:{kerja:0,jenis:[],rumah:0,jual:0},c:{}};if(!ME.ms.p)ME.ms.p={kerja:0,jenis:[],rumah:0,jual:0};if(!ME.ms.c)ME.ms.c={}}
 function msAdd(k,v){if(!ME)return;msFix();const p=ME.ms.p;if(k=='kerja')p.kerja++;else if(k=='jenis'){if(!p.jenis.includes(v))p.jenis.push(v)}else p[k]=1;meSave()}
@@ -912,7 +912,7 @@ function rumahTutup(){const h=HR,hs=HOUSE;if(h){h.on=false;cancelAnimationFrame(
    Saat kota dibuka (oleh Pak Bani maupun penonton), game menghitung waktu sejak simpanan terakhir (maks OFF_MAX_JAM jam):
    pekerja menambah sumber daya & kas, ladang/pasar berproduksi, dan warga membangun bangunan berikutnya selama bahan cukup.
    Hasilnya sama untuk semua orang (acak dikunci dengan waktu simpanan). Pak Bani menyimpan hasilnya saat membuka game. */
-const OFF_MAX_JAM=24,OFF_MIN=90,OFF_G=30,OFF_P=20,OFF_BUILD=90;   // maks jam • minimal detik • detik per siklus (pengumpul / pekerja bangunan) • detik per bangunan
+const OFF_MAX_JAM=24,OFF_MIN=90,OFF_G=30,OFF_P=20,OFF_BUILD=90,OFF_EFF=.2,OFF_UANG_JAM=1000;   // maks jam • minimal detik • detik per siklus (pengumpul / pekerja bangunan) • detik per bangunan • efisiensi kerja saat offline (0.2 = 20% dari kecepatan saat game dibuka)
 let OFF_LAST=0;
 function seeded(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function offBuild(){if(S.bs.some(b=>b.st!='done'))return 0;const T=target();if(!T)return 0;const tp=T[0],src=T[1],d=DEF[tp];if(!aff(d))return 0;const pos=tp=='kastil'?[46,46]:slot(tp);
@@ -922,8 +922,8 @@ const fmtDur=s=>{const j=Math.floor(s/3600),m=Math.floor(s%3600/60);return j?j+'
 function offlineCatch(ts){if(!ts||typeof S=='undefined'||!S)return;let sec=(Date.now()-ts)/1000;if(!(sec>=OFF_MIN))return;if(sec>OFF_MAX_JAM*3600)sec=OFF_MAX_JAM*3600;
  const rnd=Math.random,r0=Object.assign({},S.res),k0=S.kas;let built=0,lastB=-1e9;Math.random=seeded(ts%2147483647);
  try{const STEP=30;for(let t=0;t<sec;t+=STEP){if((t/STEP|0)%2==0)balance();const dt=Math.min(STEP,sec-t),dn=new Set(S.bs.filter(b=>b.st=='done').map(b=>b.t));
-  S.vil.forEach(v=>{const J=v.occ&&JOBS[v.occ];if(!J)return;if(J.r){if(!(NODE[J.r]&&NODE[J.r].length))return;const c=dt/OFF_G;S.res[J.r]+=c*CARRY;if(!v.me)S.kas+=c*GAJI}else if(dn.has(J.at)&&!v.me)S.kas+=dt/OFF_P*GAJI});
-  for(let q=0;q<dt;q+=5)produce(Math.min(5,dt-q));
+  S.vil.forEach(v=>{const J=v.occ&&JOBS[v.occ];if(!J)return;if(J.r){if(!(NODE[J.r]&&NODE[J.r].length))return;S.res[J.r]+=dt/OFF_G*OFF_EFF*CARRY}});
+  for(let q=0;q<dt;q+=5)produce(Math.min(5,dt-q)*OFF_EFF);
   if(t-lastB>=OFF_BUILD){const n=offBuild();if(n){built+=n;lastB=t}}}
  }catch(e){console.error('offline',e)}finally{Math.random=rnd}
  for(const k in S.res)S.res[k]=Math.floor(S.res[k]);S.kas=Math.floor(S.kas);
@@ -931,7 +931,15 @@ function offlineCatch(ts){if(!ts||typeof S=='undefined'||!S)return;let sec=(Date
  const msg=`🌙 Selama ditinggal ${fmtDur(sec)}: ${gain||'sumber daya tetap'}${dk>0?'  💰 +'+dk:''}${built?'  🏗️ '+built+' bangunan baru':''}`;
  log(msg,'#9ff59a');if(OFF_LAST!=ts){OFF_LAST=ts;setTimeout(()=>toast(msg),1500)}
  if(OWNER){try{save()}catch(_){}}}
-function boot(){let on=false;const go=snap=>{if(on)return;on=true;meFix();GH.LOADED=(snap&&snap.ts)||0;
+
+/* ---------- pemain offline: gaji masuk ke saldo SWP pemain itu sendiri (bukan Kas Desa) ----------
+   Kalau karakter pemain punya pekerjaan, selama pemain tidak membuka game (maks OFF_MAX_JAM jam) ia dibayar OFF_UANG_JAM Rupiah per jam,
+   dikali bonus level dan pengali pekerjaan. Kas Desa hanya bertambah dari pajak harian. */
+function meOffline(){if(!ME)return;const n=Date.now();if(!ME.se){ME.se=n;meSave();return}let sec=(n-ME.se)/1000;ME.se=n;if(!(sec>=OFF_MIN)){return}if(sec>OFF_MAX_JAM*3600)sec=OFF_MAX_JAM*3600;
+ const j=ME.jb&&WK[ME.jb];if(!j)return;const L=lvl(),gain=Math.round(sec/3600*OFF_UANG_JAM*(1+(L-1)*.03)*(j.pm||1)/100)*100;if(gain<=0)return;
+ swAdd(gain,'Gaji kerja saat offline ('+fmtDur(sec)+')');setTimeout(()=>toast('🌙 Kamu offline '+fmtDur(sec)+': gaji +'+rp(gain)+' masuk ke saldo SWP'),2500)}
+addEventListener('pagehide',()=>{if(ME){ME.se=Date.now();meSave()}});try{document.addEventListener('visibilitychange',()=>{if(document.hidden&&ME){ME.se=Date.now();meSave()}})}catch(_){}
+function boot(){let on=false;const go=snap=>{if(on)return;on=true;meFix();meOffline();GH.LOADED=(snap&&snap.ts)||0;
  if(OWNER){let lt=0;try{lt=JSON.parse(localStorage.getItem(SAVEK)).ts||0}catch(_){}if(snap&&(snap.ts||0)>lt+60000&&loadData(snap)){LOCALTS=snap.ts;save();toast('☁️ Memakai kota terbaru dari server')}else if(!loadGame()&&!(snap&&loadData(snap)))init()}else if(!(snap&&loadData(snap)))init();
  document.body.classList.toggle('owner',OWNER);document.body.classList.toggle('viewer',!OWNER);if(!OWNER){$('hint').innerHTML='👀 Mode penonton — kota milik Pak Bani<br>Geser = putar • cubit = zoom<br>🪪 Ketuk kartu di kanan atas untuk jadi warga';if(ME)checkMe()}
  updMenu();loop();cloudInit();pubAutoStart()};
