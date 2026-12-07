@@ -1,0 +1,53 @@
+name: Simulasi Kota 24 Jam
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: simulasi-kota
+  cancel-in-progress: false
+
+jobs:
+  simulasi:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ambil kode game
+        uses: actions/checkout@v4
+
+      - name: Ambil kota terbaru (cabang data)
+        id: cd
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          ref: data
+          path: data
+
+      - name: Pasang Node
+        if: steps.cd.outcome == 'success'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Jalankan simulasi
+        if: steps.cd.outcome == 'success'
+        run: node simulasi.js data/kota.json data/kota.json
+
+      - name: Simpan hasil
+        if: steps.cd.outcome == 'success'
+        working-directory: data
+        run: |
+          if ! git diff --quiet -- kota.json; then
+            git config user.name "kota-bot"
+            git config user.email "kota-bot@users.noreply.github.com"
+            git add kota.json
+            git commit -m "simulasi otomatis"
+            git push || echo "Bentrok dengan sinkron Pak Bani, dilewati (dicoba lagi 10 menit lagi)"
+          else
+            echo "Tidak ada perubahan"
+          fi
+          
