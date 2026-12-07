@@ -16,4 +16,4 @@ const OWNER_BLOKIR=[];
 const SYNC_REPO='desapulaulangit/WebPublics';
 
 
-const PAJAK_DB='';
+const PAJAK_DB='https://pulau-langit-1eea3-default-rtdb.asia-southeast1.firebasedatabase.app';
