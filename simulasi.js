@@ -33,11 +33,12 @@ const dir=process.cwd();
 const src=['config.js','game.js'].filter(f=>fs.existsSync(dir+'/'+f)).map(f=>fs.readFileSync(dir+'/'+f,'utf8')).join('\n');
 (async()=>{
  try{vm.runInContext(src+`
-;globalThis.__G={on:()=>typeof S!=='undefined'&&!!S&&!!S.vil&&S.vil.length>0,snap:()=>JSON.stringify(snapData()),pj:()=>pjTarik(),owner:()=>OWNER,pjT:()=>{pjT=-1e9}};`,ctx,{timeout:60000})}catch(e){console.error('gagal memuat game.js:',e.message);process.exit(1)}
+;globalThis.__G={on:()=>typeof S!=='undefined'&&!!S&&!!S.vil&&S.vil.length>0,snap:()=>JSON.stringify(snapData()),pj:()=>pjTarik(),wt:()=>{wtT=-1e9;return wargaTarik()},owner:()=>OWNER,pjT:()=>{pjT=-1e9}};`,ctx,{timeout:60000})}catch(e){console.error('gagal memuat game.js:',e.message);process.exit(1)}
  for(let i=0;i<200&&!ctx.__G.on();i++)await new Promise(r=>setTimeout(r,20));
  if(!ctx.__G.on()){console.error('game tidak selesai dimulai');process.exit(1)}
  if(!ctx.__G.owner()){console.error('mode pemilik tidak aktif');process.exit(1)}
  try{ctx.__G.pjT();await ctx.__G.pj()}catch(e){console.log('pajak dilewati:',e.message)}
+ try{await ctx.__G.wt()}catch(e){console.log('daftar warga dilewati:',e.message)}
  const out=JSON.parse(ctx.__G.snap());
  if(!out||!out.bs){console.error('hasil tidak valid');process.exit(1)}
  const ring=(a,b)=>Object.keys(a).map(k=>k+' '+(a[k]|0)+'→'+(b[k]|0)).join(', ');
