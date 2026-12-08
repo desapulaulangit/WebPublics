@@ -137,3 +137,10 @@ body.owner #kkb{display:block;top:25cqw!important}
 .chi{display:flex;gap:8px}.chi input{flex:1;font-size:15px;padding:10px}#hm .chi button{width:auto;padding:0 16px}
 .swr{display:flex;flex-wrap:wrap;gap:8px}.swr i{width:30px;height:30px;border-radius:50%;border:2px solid #ffffff30;cursor:pointer}.swr i.on{border-color:#fff;box-shadow:0 0 0 2px #3a6df0}
 .swr .nb{width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:9px;background:#27345a;font-size:13px;cursor:pointer}.swr .nb.on{background:#3a6df0}
+/* v4.2-4.3: pekerjaan interaktif, kalender, tanah */
+.ord{font-size:30px;text-align:center;background:#0b1020;border-radius:10px;padding:8px}
+.menu{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.menu button{font-size:26px;padding:10px 0}.menu button.on{background:#2f9a4a}
+.bar2s{height:8px;background:#0b1020;border-radius:9px;overflow:hidden}.bar2s i{display:block;height:100%;width:100%;background:#ffd36a}
+.rk4{display:grid;grid-template-columns:1fr 1fr;gap:10px}#wkm .rk4 button{height:72px;opacity:.5;border-radius:14px}#wkm .rk4 button.lit{opacity:1;filter:brightness(1.6)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rcp{background:#0b1020;border-radius:10px;padding:6px 10px}.hud2{font-size:13px;opacity:.8}
+#hm input[type=datetime-local],#hm input[type=number],#hm textarea{width:100%;font-size:15px;padding:10px;background:#fff;color:#111;border-radius:8px;border:0;box-sizing:border-box}
