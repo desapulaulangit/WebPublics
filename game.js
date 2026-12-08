@@ -340,7 +340,7 @@ else A0.rotation.x=A1.rotation.x=0;
 if(w.t>=(J.r?GDUR:PDUR)){A1.rotation.z=0;
  if(J.r){w.c=CARRY;u.cr.material=M(CRC[J.r]);u.cr.visible=true;const d=depot();if(d&&goTo(v,d[0],d[1])){w.s=d;w.st='back'}else{S.res[J.r]+=w.c;payWage(v);w.c=0;u.cr.visible=false;w.st='idle';w.t=1}}
  else{payWage(v);if(J.o)S.res[J.o[0]]+=J.o[1];w.t=0;if(Math.random()<.2){w.st='idle';w.t=.5}}}}
-function stepV(v,dt,t){const g=v.g,p=g.position,u=g.userData;if(v.inside){g.visible=false;if(v.insideT!=null&&v.insideT!==Infinity){v.insideT-=dt;if(v.insideT<=0)keluarRumah(v)}return}let cx=cl(cellOf(p.x),0,N-1),cy=cl(cellOf(p.z),0,N-1);
+function stepV(v,dt,t){const g=v.g,p=g.position,u=g.userData;if(v.inside){g.visible=false;if(v.insideT!=null&&v.insideT!==Infinity){v.insideT-=dt;if(v.insideT<=0)keluarRumah(v)}return}if(v.rem){const dx=v.rx-p.x,dz=v.rz-p.z,d=Math.hypot(dx,dz);if(Date.now()-v.rt>25000)v.rem=0;else{if(d>6){p.x=v.rx;p.z=v.rz}else if(d>.03){const st=Math.min(d,2*dt);p.x+=dx/d*st;p.z+=dz/d*st;g.rotation.y=Math.atan2(dx,dz)}return}}let cx=cl(cellOf(p.x),0,N-1),cy=cl(cellOf(p.z),0,N-1);
 if(blk[cx][cy]){unstuck(v,cx,cy);v.path=[];v.wait=.3}
 if(v.path.length&&blk[cellOf(v.path[0][0])][cellOf(v.path[0][1])]){const gl=v.goal;v.path=[];if(gl&&!blk[gl[0]][gl[1]])goTo(v,gl[0],gl[1])}
 let mv=false,w=0;
@@ -685,7 +685,7 @@ function potongHarian(){if(!ME)return;const t=dayKey();if(!ME.cut){ME.cut=t;meSa
  toast((tot>=POT*n?`💸 Potongan harian ${rp(tot)}`:`💸 Potongan harian ${rp(tot)} (saldo tidak cukup)`)+(kk?` → Kas Desa +${kk}`:'')+` • Saldo ${rp(ME.sw)}`)}
 let meT=0;
 let pjS=0,meSv=0,gtT=-1e9;
-function meTick(){const n=performance.now();if(n-meT<1000)return;meT=n;if(OWNER){pjTarik();wargaTarik()}else if(n-pjS>30000){pjS=n;pjKirim()}komTarik();if(OWNER)landTarik();if(n-gtT>30000){gtT=n;try{genTick();hisCek();landInit();calAlert()}catch(e){console.error(e)}}if(!ME)return;if(DBU()&&n-ldT>30000){ldT=n;ledgerTarik();landRes()}ME.se=Date.now();if(typeof S!='undefined'&&S){if(!ME._wd&&DBU()){ME._wd=1;dbPut('/warga/'+keyU(ME.u),{lv:ME.hl||1,t:Date.now()})}const hb=houseOf(ME.u);if(hb&&hb.lv>(ME.hl|0))ME.hl=hb.lv}if(n-meSv>30000){meSv=n;meSave()}potongHarian();if(ME.ms&&ME.ms.d!=dayKey())msFix()}
+function meTick(){const n=performance.now();if(n-meT<1000)return;meT=n;if(OWNER){pjTarik();wargaTarik()}else if(n-pjS>30000){pjS=n;pjKirim()}komTarik();if(DBU()){hadirKirim();hadirTarik()}if(OWNER)landTarik();if(n-gtT>30000){gtT=n;try{genTick();hisCek();landInit();calAlert()}catch(e){console.error(e)}}if(!ME)return;if(DBU()&&n-ldT>30000){ldT=n;ledgerTarik();landRes()}ME.se=Date.now();if(typeof S!='undefined'&&S){if(!ME._wd&&DBU()){ME._wd=1;dbPut('/warga/'+keyU(ME.u),{lv:ME.hl||1,t:Date.now()})}const hb=houseOf(ME.u);if(hb&&hb.lv>(ME.hl|0))ME.hl=hb.lv}if(n-meSv>30000){meSv=n;meSave()}potongHarian();if(ME.ms&&ME.ms.d!=dayKey())msFix()}
 /* misi harian */
 function msFix(){if(!ME)return;const d=dayKey();if(!ME.ms||ME.ms.d!=d)ME.ms={d,p:{kerja:0,jenis:[],rumah:0,jual:0},c:{}};if(!ME.ms.p)ME.ms.p={kerja:0,jenis:[],rumah:0,jual:0};if(!ME.ms.c)ME.ms.c={}}
 function msAdd(k,v){if(!ME)return;msFix();const p=ME.ms.p;if(k=='kerja')p.kerja++;else if(k=='jenis'){if(!p.jenis.includes(v))p.jenis.push(v)}else p[k]=1;meSave()}
@@ -820,7 +820,7 @@ function rumahMasuk(b){if(HR||HOUSE)return;const v=ME&&ME.v&&S.vil.includes(ME.v
  const c=[cl(cellOf(v.g.position.x),0,N-1),cl(cellOf(v.g.position.z),0,N-1)],q=perim(b,c);if(!q){masukRumah(v,b);return}
  if(Math.hypot(q[0]-c[0],q[1]-c[1])>14){v.g.position.x=wx(q[0]);v.g.position.z=wx(q[1]);masukRumah(v,b);return}
  if(goTo(v,q[0],q[1])){v.enterB=b;v.act=null;v.face=b;v.wait=99;if(camMode)setCam(0);followV=v;follow=true;auto=false;rad=14;ph=1.1;toast('🚶 Menuju rumahmu…')}else masukRumah(v,b)}
-function rumahTap(b){const mb=ME?rumahMilik():null;if(mb&&mb.x==b.x&&mb.y==b.y)rumahMasuk(b);else rumahBuka(b,false)}
+async function rumahTap(b){const mb=ME?rumahMilik():null;if(mb&&mb.x==b.x&&mb.y==b.y)rumahMasuk(b);else if(await tamuOk(b))rumahBuka(b,false)}
 const RAY=new THREE.Raycaster(),V2=new THREE.Vector2();let TAP=null;
 cv.addEventListener('pointerdown',e=>{TAP=pts.size==1?{x:e.clientX,y:e.clientY,t:performance.now(),id:e.pointerId}:{bad:1}});
 cv.addEventListener('pointerup',e=>{const q=TAP;if(!q||q.bad||q.id!=e.pointerId||HR||HOUSE||SHOT)return;if(Math.hypot(e.clientX-q.x,e.clientY-q.y)>10||performance.now()-q.t>400)return;
@@ -882,7 +882,7 @@ mandi(g){shell(g,[0xa9b5bc,0x7f96a2],0xbccfd8,0xa9c0cb,1);
  bb(g,.6,.85,1.3,0xd6dade,-2.15,FLR,.5);bb(g,.5,.05,.7,0xb9ccd5,-2.15,.88,.5);B(g,.04,.2,.04,0x999,-2.4,1.08,.5,1);art(g,-2.46,1.75,.5,1.0,.9,0xbfe6ff,1);
  bb(g,.5,.5,.5,0xb8c0c8,-.9,FLR,-2.2);bb(g,.04,.8,.5,0xcccccc,-1.0,1.3,-2.4);bb(g,.5,.35,.12,0x6f7f95,-1.0,1.4,-2.35);bb(g,.5,.35,.12,0xd6dade,-.4,1.4,-2.35);
  bb(g,1.2,.03,.7,0xb5c4cc,.2,FLR,.4);plant(g,2.1,1.9,1.0)}};
-function rumahBuka(b,own){if(HR||HOUSE)return;HOUSE={x:b.x,y:b.y,own:!!own,lv:b.lv||1,room:'tidur',v:own&&ME&&ME.v&&S.vil.includes(ME.v)?ME.v:null};if(own&&ME)msAdd('rumah');
+function rumahBuka(b,own){if(HR||HOUSE)return;PIN='h:'+b.x+'_'+b.y;HOUSE={x:b.x,y:b.y,own:!!own,lv:b.lv||1,room:'tidur',v:own&&ME&&ME.v&&S.vil.includes(ME.v)?ME.v:null};if(own&&ME)msAdd('rumah');
  const m=$('hs');m.classList.add('open');
  m.innerHTML=`<div class="box"><div class="hh"><b>🏠 ${own?'Rumah Saya':'Rumah Warga'}</b><button class="x" onclick="rumahTutup()">✕</button></div><div id="hcv"></div><div class="hrg">${Object.entries(ROOMS).map(([k,r])=>`<button id="hr_${k}" onclick="rumahRuang('${k}')"><span>${r.ic}</span>${r.n}</button>`).join('')}</div><small id="hsi"></small><div id="hup"></div><button class="gr" onclick="rumahTutup()">🚪 Keluar rumah</button></div>`;
  setTimeout(rumahInit,40);rumahInfo()}
@@ -896,15 +896,15 @@ function rumahInit(){const el=$('hcv');if(!el||!HOUSE)return;let r;try{r=new THR
  ['pointerup','pointercancel'].forEach(k=>cvs.addEventListener(k,()=>{if(HR)HR.dn=null}));
  rumahRuang(HOUSE.room);HR.raf=requestAnimationFrame(rumahLoop)}
 function rumahRuang(k){if(!HR||!ROOMB[k])return;HOUSE.room=k;if(HR.g){HR.s.remove(HR.g)}if(HR.ch){HR.s.remove(HR.ch);HR.ch=null}
- const g=new THREE.Group();ROOMB[k](g);ROOMX(g,k,HOUSE.lv||1);g.scale.setScalar(.2);HR.g=g;HR.s.add(g);HR.t0=HR.clk.elapsedTime;
- let lk=null;if(HOUSE.own||ME)lk=lookMe();if(lk){const ch=mkChar(lk);ch.scale.setScalar(2.1*(lk.sc||1));const P={tidur:[1.9,.7],tamu:[-.9,2.0],dapur:[1.7,-.9],mandi:[-.3,1.0]}[k];ch.position.set(P[0],FLR,P[1]);ch.rotation.y=Math.PI/4;HR.ch=ch;HR.s.add(ch)}
- Object.keys(ROOMS).forEach(q=>{const bt=$('hr_'+q);if(bt)bt.classList.toggle('on',q==k)});const t=$('hsi');if(t)t.textContent=ROOMS[k].tx}
+ const g=new THREE.Group();ROOMB[k](g);if(!HOUSE.bt)ROOMX(g,k,HOUSE.lv||1);if(HR.tm){for(const q in HR.tm)HR.s.remove(HR.tm[q]);HR.tm={}}g.scale.setScalar(.2);HR.g=g;HR.s.add(g);HR.t0=HR.clk.elapsedTime;
+ let lk=null;if(HOUSE.own||ME)lk=lookMe();if(lk){const ch=mkChar(lk);ch.scale.setScalar(2.1*(lk.sc||1));const P={tidur:[1.9,.7],tamu:[-.9,2.0],dapur:[1.7,-.9],mandi:[-.3,1.0],masjid:[1.5,1.6],gereja:[1.3,1.5]}[k]||[0,1.5];ch.position.set(P[0],FLR,P[1]);ch.rotation.y=Math.PI/4;HR.ch=ch;HR.s.add(ch)}
+ Object.keys(ROOMS).forEach(q=>{const bt=$('hr_'+q);if(bt)bt.classList.toggle('on',q==k)});const t=$('hsi');if(t)t.textContent=ROOMS[k].tx;rumahTamuRef()}
 function rumahLoop(){if(!HR||!HR.on)return;const dt=Math.min(HR.clk.getDelta(),.1),t=HR.clk.elapsedTime,e=Math.min(1,(t-HR.t0)/.45),k=1-Math.pow(1-e,3);
  if(HR.g)HR.g.scale.setScalar(.2+.8*k);HR.th+=(HR.tt-HR.th)*Math.min(1,dt*8);const th=HR.th+(HR.dn?0:Math.sin(t*.4)*.05),R=15,el=.62;
  HR.c.position.set(Math.sin(th)*R*Math.cos(el),R*Math.sin(el)+1,Math.cos(th)*R*Math.cos(el));HR.c.lookAt(0,1.05,0);
  if(HR.ch){HR.ch.position.y=FLR+Math.abs(Math.sin(t*2))*.015;const u=HR.ch.userData;if(u.A){u.A[0].rotation.x=Math.sin(t*1.5)*.08;u.A[1].rotation.x=-Math.sin(t*1.5)*.08}HR.ch.scale.y=2.1*(lookMe().sc||1)*(1+Math.sin(t*2)*.008)}
  HR.r.render(HR.s,HR.c);HR.raf=requestAnimationFrame(rumahLoop)}
-function rumahTutup(){const h=HR,hs=HOUSE;if(h){h.on=false;cancelAnimationFrame(h.raf);try{h.r.dispose();if(h.r.forceContextLoss)h.r.forceContextLoss()}catch(_){}h.r.domElement.remove()}HR=null;HOUSE=null;$('hs').classList.remove('open');$('hs').innerHTML='';
+function rumahTutup(){const h=HR,hs=HOUSE;if(h){h.on=false;cancelAnimationFrame(h.raf);try{h.r.dispose();if(h.r.forceContextLoss)h.r.forceContextLoss()}catch(_){}h.r.domElement.remove()}HR=null;HOUSE=null;$('hs').classList.remove('open');$('hs').innerHTML='';PIN='';hadirKirim(true);
  if(hs&&hs.v)keluarRumah(hs.v)}
 /* ====================== v4.0 • RUMAH PEMAIN + UPGRADE, CHAT GLOBAL, KUSTOM KARAKTER ======================
    Rumah tidak lagi dibangun otomatis oleh warga: setiap pemain yang mendaftar KTW otomatis mendapat 1 rumah.
@@ -927,12 +927,12 @@ function rumahMilik(){if(!ME)return null;let b=houseOf(ME.u);if(!b&&(OWNER||!DBU
 let wtT=-1e9;
 async function wargaTarik(){if(!OWNER||typeof S=='undefined'||!S||!DBU())return;const n=performance.now();if(n-wtT<60000)return;wtT=n;const d=await dbGet('/warga.json');if(!d||typeof d!='object')return;let baru=0;
  for(const k of Object.keys(d).slice(0,200)){const lv=Math.max(1,Math.min(5,(d[k]&&+d[k].lv)||1)),b=S.bs.find(q=>q.t=='rumah'&&q.o==k);
-  if(!b){if(buatRumah(k,lv)){baru++;log('🏠 Rumah baru untuk @'+k.replace(/,/g,'.'),'#9ff59a')}}else if(lv>(b.lv|0))renovasiRumah(b,lv)}
+  if(!b){if(buatRumah(k,lv)){baru++;log('🏠 Rumah baru untuk @'+k.replace(/,/g,'.'),'#9ff59a')}}else if(lv>(b.lv|0))renovasiRumah(b,lv);const nm=k.replace(/,/g,'.');try{if(!S.names.has(clean(nm).toLowerCase()))ev('f',1,[nm])}catch(e){console.error(e)}}
  if(baru){try{save()}catch(_){}}}
 async function rumahUp(){if(!ME||!HOUSE||!HOUSE.own)return;const b=S.bs.find(q=>q.x==HOUSE.x&&q.y==HOUSE.y),cur=(b&&b.lv)||ME.hl||1;if(cur>=5){toast('Rumah sudah level maksimum');return}
  const nx=cur+1,pr=HUP[nx];if((ME.sw|0)<pr){toast('Saldo kurang. Butuh '+rp(pr));return}
  swAdd(-pr,'Upgrade rumah ke Lv '+nx);ME.hl=nx;meSave();if(b)renovasiRumah(b,nx);if(DBU())dbPut('/warga/'+keyU(ME.u),{lv:nx,t:Date.now()});HOUSE.lv=nx;toast('🏠 Rumah naik ke Lv '+nx+': '+HNAME[nx]);rumahRuang(HOUSE.room);rumahInfo()}
-function rumahInfo(){const el=$('hup');if(!el||!HOUSE)return;const b=S.bs.find(q=>q.x==HOUSE.x&&q.y==HOUSE.y),lv=(b&&b.lv)||HOUSE.lv||1,pemilik=b&&b.o?' • milik @'+String(b.o).replace(/,/g,'.'):'';
+function rumahInfo(){const el=$('hup');if(!el||!HOUSE)return;if(HOUSE.bt){el.innerHTML=`<div class="rw"><span>Kapasitas<small>Pendidikan: ${ME?ME.edu|0:0}/100</small></span><b>${HOUSE.cap||60}</b></div>`;return}const b=S.bs.find(q=>q.x==HOUSE.x&&q.y==HOUSE.y),lv=(b&&b.lv)||HOUSE.lv||1,pemilik=b&&b.o?' • milik @'+String(b.o).replace(/,/g,'.'):'';
  el.innerHTML=`<div class="rw"><span>Level rumah<small>${HNAME[lv]}${HOUSE.own?'':pemilik}</small></span><b>${lv}/5</b></div>`+(HOUSE.own?(lv<5?`<button class="btn" onclick="rumahUp()">⬆️ Upgrade ke Lv ${lv+1} (${rp(HUP[lv+1])})</button><small>Saldo: ${rp(ME.sw)}</small>`:'<small>🏆 Rumah level maksimum.</small>'):'')}
 function ROOMX(g,k,lv){if(lv>=2){plant(g,-2.0,2.2,1.0);art(g,.9,2.0,-2.44,.7,.5,0xaab2bb)}
  if(lv>=3){bb(g,1.6,.03,1.2,0x7d8896,1.2,FLR,1.6);lampuRuang(g,2.2,FLR,1.0)}
@@ -1046,7 +1046,7 @@ function bgAksi(k){if(!ME){toast('Daftar KTW dulu');return}ME.cd=ME.cd||{};const
  ME.cd[k]=n;if(c[3])ME.edu=Math.min(100,(ME.edu|0)+c[3]);if(c[2])xpAdd(c[2],true);meSave();toast(k=='ibadah'?'🙏 Ibadah selesai. +'+c[2]+' EXP':k=='olahraga'?'💪 Olahraga selesai. +'+c[2]+' EXP':'📖 Belajar selesai. Pendidikan '+(ME.edu|0)+'/100');bangunanTap.cur&&bgPanel(bangunanTap.cur)}
 function bangunanTap(b){if(b.t=='rumah')rumahTap(b);else bgPanel(b)}
 function bgPanel(b){bangunanTap.cur=b;const d=DEF[b.t],f=FNX[b.t]||['🏗️','Bangunan desa.',10,'info'],cap=Math.round(f[2]*(1+(b.rn|0)*.25)),own=OWNER;let ac='';const fn=f[3];
- if(fn=='ibadah')ac='<button class="btn" onclick="bgAksi(\'ibadah\')">🙏 Beribadah</button>';else if(fn=='belajar')ac='<button class="btn" onclick="bgAksi(\'belajar\')">📖 Belajar (+2 Pendidikan)</button>';else if(fn=='univ')ac='<button class="btn" onclick="bgAksi(\'univ\')">🎓 Kuliah (+4 Pendidikan)</button>';else if(fn=='olahraga')ac='<button class="btn" onclick="bgAksi(\'olahraga\')">💪 Berolahraga / bersantai</button>';
+ if(fn=='ibadah')ac='<button class="btn" onclick="hm(0);ruangBuka(bangunanTap.cur)">🚪 Masuk ke dalam (3D)</button><button class="btn" onclick="bgAksi(\'ibadah\')">🙏 Beribadah</button>';else if(fn=='belajar')ac='<button class="btn" onclick="bgAksi(\'belajar\')">📖 Belajar (+2 Pendidikan)</button>';else if(fn=='univ')ac='<button class="btn" onclick="bgAksi(\'univ\')">🎓 Kuliah (+4 Pendidikan)</button>';else if(fn=='olahraga')ac='<button class="btn" onclick="bgAksi(\'olahraga\')">💪 Berolahraga / bersantai</button>';
  else if(fn=='kerja')ac='<button class="btn" onclick="hm(0);kerja(1)">💼 Kerja di sini (pilih pekerjaan)</button>';else if(fn=='kantor')ac=`<div class="rw tot"><span>🏦 Kas Desa</span><b>${S.kas|0}</b></div><small>Kas hanya bertambah dari pajak harian pemain.</small>`;else if(fn=='bank')ac=bankHtml();else if(fn=='monumen')ac=monHtml();else if(fn=='tanah')ac=landHtml(b);else if(fn=='segera')ac='<small>🚧 Jalur menuju dunia bawah akan hadir di pembaruan besar nanti.</small>';
  const jb=Object.values(JOBS).filter(j=>j.at==b.t).map(j=>j.ic+' '+j.n).join(', ');
  hmBox(`<div class="hh"><b>${f[0]} ${d.n}</b><button class="x" onclick="hm(0)">✕</button></div><small>${f[1]}</small><div class="rw"><span>Kapasitas pengunjung</span><b>${cap}</b></div><div class="rw"><span>Level renovasi</span><b>${b.rn|0}</b></div>${jb?`<div class="rw"><span>Pekerja kota</span><b style="font-size:12px">${jb}</b></div>`:''}${ac}${ME?`<div class="rw"><span>Pendidikanmu</span><b>${ME.edu|0}/100</b></div>`:''}`+(own?`<button onclick="bgRenov()">🔧 Renovasi (30% bahan, +25% kapasitas)</button><button class="gr" onclick="bgBongkar()">🗑️ Bongkar (kembali 50% bahan)</button>`:'')+'<button class="gr" onclick="hm(0)">Tutup</button>');HM.scr='bg';$('hm').classList.add('open')}
@@ -1176,6 +1176,43 @@ function hmTanah(){const me=ME?keyU(ME.u):'',ls=S.bs.filter(b=>b.t=='kavling').s
  const r=ls.map(b=>{const L=S.land&&S.land[lotId(b)]||{};const t=L.rb?'🔵 Disewa':L.o?(L.pr>0?'🟠 Dijual '+rp(L.pr):'🟠 Dimiliki'):'🟢 '+rp(lotPrice(b));return`<div class="rw"><span>${t}${L.bt?' • '+BANG[L.bt][2]:''}<small>Kavling ${b.x},${b.y}</small></span><button onclick="lihatLot(${b.x},${b.y})">Lihat</button></div>`}).join('')||'<small>Belum ada kavling. Kavling dibuka saat warga bertambah (minimal 3 warga).</small>';
  hmSub('🟩 Bursa Tanah',`<div class="rw tot"><span>Kavlingmu</span><b>${mine}</b></div>`+r+'<small>Ketuk kavling di kota untuk beli, jual, sewakan, atau membangun usaha.</small>','tanah')}
 function lihatLot(x,y){hm(0);if(camMode)setCam(0);follow=false;auto=false;tg.x=wx(x+1);tg.z=wx(y+1)}
+/* ====================== v4.4 • WARGA BERTEMU (kehadiran real-time), TAMU RUMAH, RUANG 3D MASJID & GEREJA ====================== */
+const TAMU_MAX=5;let PIN='',PRES={},hdT=-1e9,hpT=-1e9;
+const keyOf=v=>keyU(v.key||v.name);
+async function hadirKirim(force){if(!ME||!DBU()||!ME.v||typeof S=='undefined'||!S||!S.vil.includes(ME.v))return;const n=performance.now();if(!force&&n-hdT<4000)return;hdT=n;const p=ME.v.g.position;
+ dbPut('/hadir/'+keyU(ME.u),{x:+p.x.toFixed(2),z:+p.z.toFixed(2),r:+ME.v.g.rotation.y.toFixed(2),t:Date.now(),n:String(nmShow()).slice(0,24),in:PIN||'',j:ME.jb?1:0})}
+function hadirTerap(k,e){const nm=k.replace(/,/g,'.');let v=S.vil.find(q=>keyOf(q)==k);if(!v&&S.vil.length<MAKS_WARGA){try{v=addVil(false,e.n||nm,nm,true,true);v.named=1;S.names.add(nm.toLowerCase())}catch(_){}}if(!v||v.bani||v.me)return;
+ v.rem=1;v.rt=Date.now();v.rx=+e.x||0;v.rz=+e.z||0;if(e.in){v.inside=true;v.insideT=Infinity;v.g.visible=false}else if(v.inside&&v.insideT===Infinity){v.inside=false;v.g.visible=true}}
+async function hadirTarik(force){if(!DBU()||typeof S=='undefined'||!S||!S.vil)return;const n=performance.now();if(!force&&n-hpT<4000)return;hpT=n;const d=await dbGet('/hadir.json');if(!d||typeof d!='object')return;const now=Date.now(),me=ME?keyU(ME.u):'';PRES={};
+ for(const k of Object.keys(d)){const e=d[k];if(!e||k==me||now-(+e.t||0)>25000)continue;PRES[k]=e;try{hadirTerap(k,e)}catch(_){}}
+ S.vil.forEach(v=>{if(v.rem&&!PRES[keyOf(v)]){v.rem=0;if(v.inside&&v.insideT===Infinity){v.inside=false;v.g.visible=true}}});if(HR&&HOUSE)rumahTamuRef()}
+const tamuDi=(id,except)=>Object.keys(PRES).filter(k=>PRES[k].in==id&&k!=except);
+async function tamuOk(b){if(DBU())await hadirTarik(true);const id='h:'+lotId(b),n=tamuDi(id,b.o).length;if(n>=TAMU_MAX){toast('🚪 Rumah penuh (maksimal '+TAMU_MAX+' tamu)');return false}return true}
+function rumahTamuRef(){if(!HR||!HOUSE)return;const id=HOUSE.bid||('h:'+HOUSE.x+'_'+HOUSE.y),ls=tamuDi(id);HR.tm=HR.tm||{};
+ ls.forEach((k,i)=>{if(!HR.tm[k]){try{const ch=mkChar(mkLook(k,0));ch.scale.setScalar(2.1);const a=i*1.3+.6;ch.position.set(-1.3+Math.cos(a)*1.3,FLR,.5+Math.sin(a)*1.2);ch.rotation.y=Math.PI/4;HR.s.add(ch);HR.tm[k]=ch}catch(_){}}});
+ for(const k in HR.tm)if(!ls.includes(k)){HR.s.remove(HR.tm[k]);delete HR.tm[k]}
+ const t=$('hsi');if(t)t.textContent=((ROOMS[HOUSE.room]||{}).tx||'')+(ls.length?'  Pemain di dalam: '+ls.map(k=>k.replace(/,/g,'.')).join(', '):'')}
+/* ---------- ruang 3D masjid & gereja ---------- */
+Object.assign(ROOMS,{masjid:{n:'Ruang Sholat',ic:'🕌',tx:'Ruang sholat masjid dengan mihrab, mimbar, dan shaf. Geser untuk memutar sudut pandang.'},gereja:{n:'Ruang Ibadah',ic:'⛪',tx:'Ruang ibadah gereja dengan altar, salib, dan bangku. Geser untuk memutar sudut pandang.'}});
+ROOMB.masjid=g=>{shell(g,[0xd9d4c4,0xcfc9b8],0xe6e2d6,0xc9c4b2);
+ bb(g,1.2,2.2,.12,0x2f7a5a,0,FLR,-2.44);bb(g,.9,1.9,.06,0x1f5a42,0,.14,-2.4);bb(g,1.3,.12,.14,0xd8b04a,0,2.3,-2.43);bb(g,.14,2.2,.14,0xd8b04a,-.65,FLR,-2.43);bb(g,.14,2.2,.14,0xd8b04a,.65,FLR,-2.43);
+ bb(g,.7,.5,.9,0x6b5a40,-1.8,FLR,-2.0);bb(g,.7,.5,.5,0x6b5a40,-1.8,.5,-2.2);bb(g,.7,1.0,.1,0x6b5a40,-1.8,.5,-2.38);
+ for(let r=0;r<5;r++)bb(g,3.6,.025,.3,r%2?0x2f7a5a:0x3f8f6a,.1,FLR,-1.2+r*.62);
+ for(const x of[-1.9,1.9])for(const z of[-.6,1.4])bb(g,.28,2.8,.28,0xf1ede2,x,FLR,z);
+ B(g,.8,.1,.8,ILM,0,2.7,.2,1);B(g,.06,.4,.06,0x555555,0,2.45,.2,1);
+ win(g,-2.47,1.7,.2,1.2,1.3,1,0x2f7a5a);win(g,-2.47,1.7,-1.4,1.0,1.2,1,0x2f7a5a);
+ bb(g,.4,1.5,1.2,0x6b5a40,-2.25,FLR,1.5);for(let i=0;i<4;i++)bb(g,.04,.3,.9,[0x2f7a5a,0xd8b04a,0x1f5a42,0xe6e2d6][i],-2.0,.2+i*.4,1.5);
+ plant(g,2.1,2.0,1.1);bb(g,1.0,.02,.6,0xd8d2c0,0,FLR,2.2)};
+ROOMB.gereja=g=>{shell(g,[0x9a8e80,0x8f8374],0xe3dfd4,0xd0cabc);
+ bb(g,2.4,.25,1.0,0x7a6a5a,0,FLR,-2.0);bb(g,1.2,.9,.5,0xe6e2d6,0,.25,-2.2);bb(g,.14,1.5,.1,0xd8b04a,0,1.2,-2.44);bb(g,.7,.14,.1,0xd8b04a,0,2.0,-2.44);
+ for(const x of[-.8,.8]){bb(g,.1,.4,.1,0xe6e2d6,x,.29,-1.9);B(g,.1,.14,.1,ILM,x,.78,-1.9,1)}
+ bb(g,.7,.02,3.8,0x8a2f3a,0,FLR,.2);
+ for(let r=0;r<4;r++)for(const x of[-1.5,1.5]){bb(g,1.3,.35,.4,0x6b5a40,x,FLR,-.9+r*.85);bb(g,1.3,.5,.08,0x6b5a40,x,.35,-1.08+r*.85)}
+ for(const[z,c]of[[-1.4,0xd8322f],[.2,0x2f7fd0],[1.6,0xe8a02a]]){win(g,-2.47,1.8,z,.9,1.4,1,0xd6dade);B(g,.04,.5,.4,c,-2.42,1.8,z,1)}
+ plant(g,2.1,-1.9,1.2);plant(g,-2.1,2.0,1.0);B(g,.8,.1,.8,ILM,0,2.7,.2,1);B(g,.06,.4,.06,0x555555,0,2.45,.2,1)};
+async function ruangBuka(b){if(HR||HOUSE)return;if(DBU())await hadirTarik(true);const id='b:'+lotId(b),f=FNX[b.t]||[],cap=Math.round((f[2]||60)*(1+(b.rn|0)*.25));if(tamuDi(id).length>=cap){toast('🚪 '+DEF[b.t].n+' penuh (kapasitas '+cap+')');return}
+ HOUSE={x:b.x,y:b.y,own:false,lv:1,room:b.t,bt:b.t,bid:id,cap,v:null};PIN=id;hadirKirim(true);const m=$('hs');m.classList.add('open');
+ m.innerHTML=`<div class="box"><div class="hh"><b>${f[0]||'🏛️'} ${DEF[b.t].n}</b><button class="x" onclick="rumahTutup()">✕</button></div><div id="hcv"></div><small id="hsi"></small><div id="hup"></div><button class="btn" onclick="bgAksi('ibadah')">🙏 Beribadah</button><button class="gr" onclick="rumahTutup()">🚪 Keluar</button></div>`;setTimeout(rumahInit,40);rumahInfo()}
 /* ---------- kota tetap berjalan saat Pak Bani / pemain offline (simulasi "menyusul") ----------
    Saat kota dibuka (oleh Pak Bani maupun penonton), game menghitung waktu sejak simpanan terakhir (maks OFF_MAX_JAM jam):
    pekerja menambah sumber daya & kas, ladang/pasar berproduksi, dan warga membangun bangunan berikutnya selama bahan cukup.
