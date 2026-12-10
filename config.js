@@ -8,7 +8,7 @@ const OWNER_PIN_SHA256='05939ed3aadd51cf797a48c676c5ad9ba567db8a79d35e0fea582891
 const OWNER_IG='desapulaulangit';
 
 /* Kunci publik verifikasi pemain: buat lewat menu Pak Bani -> Verifikasi Warga -> Buat Kunci, lalu tempel barisnya menggantikan baris di bawah */
-const OWNER_PUBKEY='';
+const OWNER_PUBKEY='BCh7sxTdenRlO8Swd0jz5HyuiefA-mW1p5xCeNDS5A6nD6U0kv7-oYzdXQBV_aqNl7ZHzE5YXo7SU56hWTp-FII';
 /* Username IG yang diblokir (huruf kecil), mis. ['akun_nakal'] */
 const OWNER_BLOKIR=[];
 
