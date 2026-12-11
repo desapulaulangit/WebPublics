@@ -12,15 +12,15 @@
 <link rel="stylesheet" href="style.css">
 </head><body>
 <div class="frame" id="fr">
-<div id="hud"><div id="net">⚪ Mode lokal (tanpa server) — pakai menu ☰</div><div id="hclk"></div><div id="recb" onclick="recStop()"></div>
+<div id="hud"><div id="net">⚪ Memeriksa koneksi…</div><div id="hclk"></div><div id="recb" onclick="recStop()"></div>
 <div class="top"><h1>WARGA PULAU LANGIT</h1><div class="pill" id="stg"></div><div class="bar"><i id="bar"></i></div><div class="sm" id="prg"></div>
 <div class="panel"><div class="row"><span id="pop"></span><span id="hlt"></span><span id="kas"></span></div><div class="row r" id="res"></div></div></div>
 <div id="hint">👆 Geser = putar • cubit = zoom • 2 jari = geser<br>☰ Menu → Tambah Warga, Kamera Bebas, Rekam Layar</div>
 <div class="bot"><div class="panel" id="nxt"></div><div id="feed"></div><div class="slogan">SATU FOLLOW, SATU WARGA. SATU LIKE, SUMBER DAYA BERTAMBAH. SATU SHARE, KAS DESA BERTAMBAH. KITA BANGUN DESA INI BERSAMA!</div></div>
 </div>
-<button class="ib" id="mb" style="top:2cqw" onclick="menu(1)" aria-label="Menu">☰</button>
-<button class="ib" id="kkb" style="top:2cqw" onclick="hudOpen()" aria-label="Menu pemain">🪪</button>
-<button class="ib" id="sv" style="top:13.5cqw" onclick="saveNow()" aria-label="Simpan data">💾</button>
+<button class="ib" id="mb" onclick="menu(1)" aria-label="Menu">☰</button>
+<button class="ib" id="kkb" onclick="hudOpen()" aria-label="Menu pemain">🪪</button>
+<button class="ib" id="sv" onclick="saveNow()" aria-label="Simpan data">💾</button>
 <div id="own" aria-hidden="true"></div>
 <div id="pad"><div class="pg"><button class="pb" data-k="u">▲</button><button class="pb" data-k="l">◀</button><button class="pb" data-k="d">▼</button><button class="pb" data-k="r">▶</button></div>
 <div class="pv"><button class="pb" id="kzi" data-k="zi">🔍＋</button><button class="pb" id="kzo" data-k="zo">🔍－</button></div></div>
@@ -64,7 +64,7 @@
 <button onclick="ev('f',1)">➕ Warga Acak</button>
 <button onclick="ev('l',10)">👍 +10 Like</button>
 <button onclick="ev('s',1)">🔁 +1 Share</button>
-<input id="cm" placeholder="Komentar: rumah, pasar, puskesmas, sekolah, kastil…">
+<input id="cm" placeholder="Komentar: rumah, pasar, puskesmas, sekolah, taman…">
 <button onclick="cmt()">💬 Kirim Komentar</button>
 <button id="dm" onclick="demo()">▶ Mode Demo</button>
 </details>
