@@ -341,7 +341,7 @@ else A0.rotation.x=A1.rotation.x=0;
 if(w.t>=(J.r?GDUR:PDUR)){A1.rotation.z=0;
  if(J.r){w.c=CARRY;u.cr.material=M(CRC[J.r]);u.cr.visible=true;const d=depot();if(d&&goTo(v,d[0],d[1])){w.s=d;w.st='back'}else{S.res[J.r]+=w.c;payWage(v);w.c=0;u.cr.visible=false;w.st='idle';w.t=1}}
  else{payWage(v);if(J.o)S.res[J.o[0]]+=J.o[1];w.t=0;if(Math.random()<.2){w.st='idle';w.t=.5}}}}
-function stepV(v,dt,t){const g=v.g,p=g.position,u=g.userData;if(v.inside){g.visible=false;if(v.insideT!=null&&v.insideT!==Infinity){v.insideT-=dt;if(v.insideT<=0)keluarRumah(v)}return}if(v.rem){const dx=v.rx-p.x,dz=v.rz-p.z,d=Math.hypot(dx,dz);if(Date.now()-v.rt>25000)v.rem=0;else{let mr=0;if(d>6){p.x=v.rx;p.z=v.rz}else if(d>.03){const st=Math.min(d,2*dt);p.x+=dx/d*st;p.z+=dz/d*st;g.rotation.y=Math.atan2(dx,dz);mr=1}plazaPush(p);const ww=mr?Math.sin(t*9+v.ph)*.6:0;u.L[0].rotation.x=ww;u.L[1].rotation.x=-ww;u.A[0].rotation.x=-ww;u.A[1].rotation.x=ww;u.A[0].rotation.z=u.A[1].rotation.z=0;if(u.fx)for(const f of u.fx)f(t,mr,ww);return}}if(v.sit){const s=v.sit,b=benchWorld(v.bench),T=.9;s.t+=dt;if(v.job&&s.ph<2){s.ph=2;s.t=0}
+function stepV(v,dt,t){const g=v.g,p=g.position,u=g.userData;if(v.inside){g.visible=false;if(v.insideT!=null&&v.insideT!==Infinity){v.insideT-=dt;if(v.insideT<=0)keluarRumah(v)}return}if(v.rem){const dx=v.rx-p.x,dz=v.rz-p.z,d=Math.hypot(dx,dz);if(Date.now()-v.rt>25000)v.rem=0;else{let mr=0;if(d>6){p.x=v.rx;p.z=v.rz}else if(d>.03){const st=Math.min(d,2*dt);p.x+=dx/d*st;p.z+=dz/d*st;g.rotation.y=Math.atan2(dx,dz);mr=1}plazaPush(p);p.y=u.lift?u.lift+Math.sin(t*2.2)*.03:0;const ww=mr?Math.sin(t*9+v.ph)*.6:0;u.L[0].rotation.x=ww;u.L[1].rotation.x=-ww;u.A[0].rotation.x=-ww;u.A[1].rotation.x=ww;u.A[0].rotation.z=u.A[1].rotation.z=0;if(u.fx)for(const f of u.fx)f(t,mr,ww);return}}if(v.sit){const s=v.sit,b=benchWorld(v.bench),T=.9;s.t+=dt;if(v.job&&s.ph<2){s.ph=2;s.t=0}
  const lerpP=k=>{p.x=s.from[0]+(b[0]-s.from[0])*k;p.z=s.from[1]+(b[1]-s.from[1])*k;p.y=.22*k+Math.sin(k*Math.PI)*.18};
  if(s.ph==0){const k=Math.min(1,s.t/T);lerpP(k);g.rotation.y=benchRot(v.bench);u.L[0].rotation.x=u.L[1].rotation.x=-1.45*k;u.A[0].rotation.x=u.A[1].rotation.x=-.45*k;if(k>=1){s.ph=1;s.t=0;s.rest=8+Math.random()*18}}
  else if(s.ph==1){p.x=b[0];p.z=b[1];p.y=.22;g.rotation.y=benchRot(v.bench);u.L[0].rotation.x=u.L[1].rotation.x=-1.45;u.A[0].rotation.x=-.45+Math.sin(t*1.3+v.ph)*.08;u.A[1].rotation.x=-.45;u.A[0].rotation.z=.05;u.A[1].rotation.z=-.05;if(s.t>s.rest){s.ph=2;s.t=0}}
@@ -351,7 +351,7 @@ let cx=cl(cellOf(p.x),0,N-1),cy=cl(cellOf(p.z),0,N-1);
 if(blk[cx][cy]){unstuck(v,cx,cy);v.path=[];v.wait=.3}
 if(v.path.length&&blk[cellOf(v.path[0][0])][cellOf(v.path[0][1])]){const gl=v.goal;v.path=[];if(gl&&!blk[gl[0]][gl[1]])goTo(v,gl[0],gl[1])}
 let mv=false,w=0;
-if(v.path.length){const q=v.path[0],dx=q[0]-p.x,dz=q[1]-p.z,d=Math.hypot(dx,dz),stp=SPD*dt;mv=true;
+if(v.path.length){const q=v.path[0],dx=q[0]-p.x,dz=q[1]-p.z,d=Math.hypot(dx,dz),stp=SPD*dt*(u.spd||1);mv=true;
  if(d>.001){const k=Math.min(d,stp)/d;p.x+=dx*k;p.z+=dz*k;g.rotation.y=Math.atan2(dx,dz)}
  if(d<=stp+.001){v.path.shift();if(!v.path.length){if(v.job)v.atJob=true;faceB(v,v.job||v.face)}}
  w=Math.sin(t*9+v.ph)*.6;u.L[0].rotation.x=w;u.L[1].rotation.x=-w;u.A[0].rotation.x=-w;u.A[1].rotation.x=w;u.A[0].rotation.z=u.A[1].rotation.z=0}
@@ -363,7 +363,7 @@ else{u.L[0].rotation.x=u.L[1].rotation.x=0;u.A[0].rotation.z=u.A[1].rotation.z=0
   else if(a=='shop'||a=='visit'){u.A[1].rotation.x=-2.7;u.A[1].rotation.z=Math.sin(t*6+v.ph)*.4;u.A[0].rotation.x=0}
   else u.A[0].rotation.x=u.A[1].rotation.x=0;
   v.wait-=dt;if(v.wait<=0)dest(v)}}
-if(u.fx)for(const f of u.fx)f(t,mv,w);p.y=mv?Math.abs(w)*.04:0;
+if(u.fx)for(const f of u.fx)f(t,mv,w);p.y=(mv?Math.abs(w)*.04:0)+(u.lift?u.lift+Math.sin(t*2.2)*.03:0);
 const d=Math.hypot(cam.position.x-p.x,cam.position.y-p.y,cam.position.z-p.z),o=v.bani?cl(1-(d-70)/40,0,1):cl(1-(d-32)/28,0,1);v.lb.material.opacity=o;v.lb.visible=o>.03}
 /* ---------- aturan kota ---------- */
 function log(t,c){S.log.push({t,c:c||'#fff'});if(S.log.length>40)S.log.shift()}
@@ -403,7 +403,7 @@ $('feed').innerHTML=S.log.slice(-4).map(l=>`<div style="color:${l.c}">${l.t}</di
 /* ---------- simpan otomatis (aman kalau halaman dimuat ulang) ---------- */
 const SAVEK='wpl2';
 let SVT=0,svBad=0,LOCALTS=0;
-function snapData(){return{ts:Date.now(),v:4,verif:S.verif||[],pop:S.pop,res:S.res,kas:S.kas,gaji:S.gaji|0,pi:S.pi,li:S.li,pri:S.pri,bs:S.bs.map(b=>[b.t,b.x,b.y,b.o||0,(b.t=='rumah'?b.lv:b.rn)|0,b.vr|0]),vil:S.vil.filter(v=>!v.bani).map(v=>[v.name,v.key,v.named,v.occ,v.auto,v.earn|0]),log:S.log.slice(-10),pj:S.pj||{},kom:S.kom||{},fam:S.fam||[],gen:S.gen||[],his:S.his||[],land:S.land||{},lr:S.lr||{},cal:S.cal||[],mon:S.mon||{}}}
+function snapData(){return{ts:Date.now(),v:4,kat:S.kat||null,verif:S.verif||[],pop:S.pop,res:S.res,kas:S.kas,gaji:S.gaji|0,pi:S.pi,li:S.li,pri:S.pri,bs:S.bs.map(b=>[b.t,b.x,b.y,b.o||0,(b.t=='rumah'?b.lv:b.rn)|0,b.vr|0]),vil:S.vil.filter(v=>!v.bani).map(v=>[v.name,v.key,v.named,v.occ,v.auto,v.earn|0]),log:S.log.slice(-10),pj:S.pj||{},kom:S.kom||{},fam:S.fam||[],gen:S.gen||[],his:S.his||[],land:S.land||{},lr:S.lr||{},cal:S.cal||[],mon:S.mon||{}}}
 function save(){if(!OWNER)return false;try{localStorage.setItem(SAVEK,JSON.stringify(snapData()));SVT=Date.now();svBad=0;return true}catch(_){svBad=1;return false}}
 function loadData(d){if(!d||!d.bs)return false;init(true);S.verif=Array.isArray(d.verif)?d.verif:[];S.pop=Math.max(MIN_WARGA,(d.pop|0)-(d.vil||[]).filter(q=>q[4]).length);Object.assign(S.res,d.res);S.kas=d.kas|0;S.gaji=d.gaji|0;S.pi=d.pi|0;S.li=d.li|0;S.pri=(d.pri||[]).filter(k=>DEF[k]);
 const DV=d.v|0;
@@ -416,7 +416,7 @@ const arr=(L2?d.bs.filter(q=>q[0]!='rumah').concat(d.bs.filter(q=>q[0]=='rumah')
 arr.forEach(q=>{const dd=DEF[q[0]];if(okCell(q[1],q[2],dd.w,dd.h))putB(q[0],q[1],q[2],q[3],q[4],q[5]);else later.push(q)});
 let moved=0;later.forEach(([t,x,y,o,lv,vr])=>{const dd=DEF[t],p=slot(t)||bebas(dd.w,dd.h);if(!p)return;if(t=='kavling'&&d.land&&d.land[x+'_'+y]){d.land[p[0]+'_'+p[1]]=d.land[x+'_'+y];delete d.land[x+'_'+y]}putB(t,p[0],p[1],o,lv,vr);moved++});S._relo=moved;
 addVil(true,'Pak Bani');(d.vil||[]).filter(q=>!q[4]).slice(0,MAKS_WARGA-1).forEach(([n,k,nd,oc,au,er])=>{S.names.add(String(n).toLowerCase());const v=addVil(false,n,k,true);v.named=nd;v.auto=au?1:0;v.earn=er|0;if(oc&&JOBS[oc])employ(v,oc)});
-S.log=(d.log||[]).slice(-10);S.pj=d.pj||{};S.kom=d.kom||{};log('💾 Kota dipulihkan dari simpanan','#9ff59a');if(S._relo)log('🧭 '+S._relo+' bangunan dipindahkan dari area alun-alun / jalan baru (tidak ada yang hilang)','#ffd36a');S.fam=d.fam||[];S.gen=d.gen||[];S.his=d.his||[];S.land=d.land||{};S.lr=d.lr||{};S.cal=d.cal||[];S.mon=d.mon||{};try{offlineCatch(d.ts)}catch(e){console.error(e)}try{genTick();hisCek();landInit();pusatPastikan();plotInit();landTerap()}catch(e){console.error(e)}return true}
+S.log=(d.log||[]).slice(-10);S.pj=d.pj||{};S.kom=d.kom||{};log('💾 Kota dipulihkan dari simpanan','#9ff59a');if(S._relo)log('🧭 '+S._relo+' bangunan dipindahkan dari area alun-alun / jalan baru (tidak ada yang hilang)','#ffd36a');S.fam=d.fam||[];S.gen=d.gen||[];S.his=d.his||[];S.land=d.land||{};S.lr=d.lr||{};S.cal=d.cal||[];S.mon=d.mon||{};S.kat=d.kat||null;try{offlineCatch(d.ts)}catch(e){console.error(e)}try{genTick();hisCek();landInit();pusatPastikan();plotInit();landTerap()}catch(e){console.error(e)}return true}
 function loadGame(){let raw=null;try{raw=localStorage.getItem(SAVEK);const d=JSON.parse(raw);LOCALTS=d&&d.ts||0;return loadData(d)}catch(e){console.error('load gagal',e);try{if(raw)localStorage.setItem(SAVEK+'_bak',raw)}catch(_){}return false}}
 /* ---------- penyimpanan permanen di akun (aktif hanya di halaman Claude yang punya window.claude) ---------- */
 const CLOUD={doc:null,ok:false,sync:false,busy:false,last:'',at:0,err:0};
@@ -530,10 +530,10 @@ let[a,b2,c2,d,e,f,g,h]=H;for(let j=0;j<64;j++){const S1=(e>>>6|e<<26)^(e>>>11|e<
 H=[a,b2,c2,d,e,f,g,h].map((v,i)=>(H[i]+v)>>>0)}return H.map(v=>v.toString(16).padStart(8,'0')).join('')}
 const IGOWN=typeof OWNER_IG!='undefined'?String(OWNER_IG).replace(/^@/,'').trim():'';
 let ME=null;try{ME=JSON.parse(localStorage.getItem('wpl_me')||'null')}catch(_){}
-try{const s0=JSON.parse(localStorage.getItem('wpl_skin')||'null');if(ME&&s0&&s0.u==ME.u){if((s0.bp||[]).length>(ME.bp||[]).length)ME.bp=s0.bp;if(!ME.sk&&s0.sk&&(ME.bp||[]).includes(s0.sk))ME.sk=s0.sk;if(!ME.sv&&s0.sv)ME.sv=s0.sv}}catch(_){}   // skin yang dibeli tidak boleh hilang walau wpl_me tertimpa
+try{const s0=JSON.parse(localStorage.getItem('wpl_skin')||'null');if(ME&&s0&&s0.u==ME.u){if((s0.bp||[]).length>(ME.bp||[]).length)ME.bp=s0.bp;if(!ME.sk&&s0.sk&&(ME.bp||[]).includes(s0.sk))ME.sk=s0.sk;if(!ME.sv&&s0.sv)ME.sv=s0.sv;if((s0.pi||[]).length>(ME.pi||[]).length)ME.pi=s0.pi;if((+s0.vip||0)>(+ME.vip||0))ME.vip=s0.vip;if(!ME.pq&&s0.pq)ME.pq=s0.pq}}catch(_){}   // skin yang dibeli tidak boleh hilang walau wpl_me tertimpa
 const cleanIG=t=>String(t||'').trim().replace(/^@/,'').toLowerCase(),validIG=u=>/^[a-z0-9._]{1,30}$/.test(u),normCode=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,''),vhash=(u,c)=>sha256s('wpl-ig|'+u+'|'+normCode(c));
 const meNo=u=>'WPL-'+sha256s('wpl-no|'+u).slice(0,6).toUpperCase();
-function meSave(){try{ME?(localStorage.setItem('wpl_me',JSON.stringify({u:ME.u,code:ME.code,t:ME.t,k:ME.k,t2:ME.t2,gaji:ME.gaji|0,xp:ME.xp|0,jb:ME.jb||'',nm:ME.nm||'',sw:ME.sw|0,tot:ME.tot|0,cut:ME.cut||'',inv:ME.inv||{},tx:(ME.tx||[]).slice(-40),ms:ME.ms||null,off:ME.off?1:0,hx:ME.hx,hy:ME.hy,fo:ME.fo?1:0,se:ME.se|0,hl:ME.hl|0,cl:ME.cl||null,edu:ME.edu|0,cd:ME.cd||null,kb:ME.kb||null,bk:ME.bk|0,lq:ME.lq||null,lg:ME.lg||null,ag:ME.ag||'',dm:ME.dm|0,bp:ME.bp||null,sk:ME.sk||'',dg:ME.dg||null,sv:ME.sv||''})),localStorage.setItem('wpl_skin',JSON.stringify({u:ME.u,bp:ME.bp||[],sk:ME.sk||'',sv:ME.sv||''}))):localStorage.removeItem('wpl_me')}catch(_){}}
+function meSave(){try{ME?(localStorage.setItem('wpl_me',JSON.stringify({u:ME.u,code:ME.code,t:ME.t,k:ME.k,t2:ME.t2,gaji:ME.gaji|0,xp:ME.xp|0,jb:ME.jb||'',nm:ME.nm||'',sw:ME.sw|0,tot:ME.tot|0,cut:ME.cut||'',inv:ME.inv||{},tx:(ME.tx||[]).slice(-40),ms:ME.ms||null,off:ME.off?1:0,hx:ME.hx,hy:ME.hy,fo:ME.fo?1:0,se:ME.se|0,hl:ME.hl|0,cl:ME.cl||null,edu:ME.edu|0,cd:ME.cd||null,kb:ME.kb||null,bk:ME.bk|0,lq:ME.lq||null,lg:ME.lg||null,ag:ME.ag||'',dm:ME.dm|0,bp:ME.bp||null,sk:ME.sk||'',dg:ME.dg||null,sv:ME.sv||'',pi:ME.pi||[],pq:ME.pq||{},vip:ME.vip||0,ptx:ME.ptx||[],pqq:ME.pqq||[]})),localStorage.setItem('wpl_skin',JSON.stringify({u:ME.u,bp:ME.bp||[],sk:ME.sk||'',sv:ME.sv||'',pi:ME.pi||[],pq:ME.pq||{},vip:ME.vip||0}))):localStorage.removeItem('wpl_me')}catch(_){}}
 /* tanda tangan digital Pak Bani (ECDSA P-256): kunci privat hanya ada di perangkat Pak Bani, kunci publik ada di config.js */
 const B64=u=>btoa(String.fromCharCode(...u)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const UB64=t=>Uint8Array.from(atob(String(t).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
@@ -742,7 +742,7 @@ const hmBox=h=>{$('hm').innerHTML='<div class="box">'+h+'</div>'};
 const hmSub=(t,h,sc)=>{HM.scr=sc||'sub';hmBox(`<div class="hh"><b>${t}</b></div>${h}<button class="gr" onclick="hmHome()">← Kembali ke menu</button>`)};
 function hudOpen(){if(!ME){if(OWNER){kartu(0);hmPresiden();$('hm').classList.add('open')}else kartu(1);return}meFix();potongHarian();kartu(0);kerja(0);hmHome();$('hm').classList.add('open')}
 function hmHome(){if(!ME){if(OWNER)hmPresiden();return}HM.scr='home';const L=lvl(),j=jabOf(L),xb=xpBar();
- const MN=[['🏠','Rumah','rumahSaya()'],['🎒','Inventaris','hmInv()'],['🛒','Toko','hmToko()'],['👥','Sosial','hmSosial()'],['💼','Pekerjaan','hmKerja()'],['🗺️','Peta','hmPeta()'],['📋','Misi','hmMisi()'],['⚙️','Pengaturan','hmSet()'],['💬','Chat','hmChat()'],['🎨','Karakter','hmKarakter()'],['🏗️','Proyek','hmProyek()'],['🏛️','Bangunan','hmBangunan()'],['📅','Kalender','hmKalender()'],['📜','Sejarah','hmSejarah()'],['👨‍👩‍👧','Keluarga','hmKeluarga()'],['🟩','Tanah','hmTanah()'],['🏡','Tanah Pribadi','hmPlot()'],['💎','Diamond','hmDiamond()'],['🎒','Skin','hmSkin()']];
+ const MN=[['🏠','Rumah','rumahSaya()'],['🎒','Inventaris','hmInv()'],['🛒','Toko','hmToko()'],['👥','Sosial','hmSosial()'],['💼','Pekerjaan','hmKerja()'],['🗺️','Peta','hmPeta()'],['📋','Misi','hmMisi()'],['⚙️','Pengaturan','hmSet()'],['💬','Chat','hmChat()'],['🎨','Karakter','hmKarakter()'],['🏗️','Proyek','hmProyek()'],['🏛️','Bangunan','hmBangunan()'],['📅','Kalender','hmKalender()'],['📜','Sejarah','hmSejarah()'],['👨‍👩‍👧','Keluarga','hmKeluarga()'],['🟩','Tanah','hmTanah()'],['🏡','Tanah Pribadi','hmPlot()'],['🛍️','Toko Premium','prmOpen()'],['🎁','Inventaris Premium','prmInvOpen()'],['💎','Diamond','hmDiamond()'],['🎒','Skin','hmSkin()']];
  hmBox(`<div class="hh"><b>PULAU LANGIT</b><span id="hst" class="stb ${onl()?'on':''}">${stTxt()}</span></div>
 <div class="hp"><img id="hav" class="av" alt="" onclick="hm(0);kartu(1)"><div class="hn" onclick="hm(0);kartu(1)"><b>${esc(nmShow())}</b><small>Level ${L} · ${j[2]} ${j[1]}</small><div class="xpb"><i style="width:${xb[2]}%"></i></div></div><div class="hsl" onclick="swRiwayat()"><b id="hsal">${rp(ME.sw)}</b><small>SWP ›</small></div></div>
 <div class="hg">${MN.map(m=>`<button onclick="${m[2]}"><span>${m[0]}</span>${m[1]}</button>`).join('')}</div>
@@ -913,7 +913,7 @@ function rumahInit(){const el=$('hcv');if(!el||!HOUSE)return;let r;try{r=new THR
  ['pointerup','pointercancel'].forEach(k=>cvs.addEventListener(k,()=>{if(HR)HR.dn=null}));
  rumahRuang(HOUSE.room);HR.raf=requestAnimationFrame(rumahLoop)}
 function rumahRuang(k){if(!HR||!ROOMB[k])return;HOUSE.room=k;if(HR.g){HR.s.remove(HR.g)}if(HR.ch){HR.s.remove(HR.ch);HR.ch=null}
- const g=new THREE.Group();ROOMB[k](g);if(!HOUSE.bt)ROOMX(g,k,HOUSE.lv||1);if(HR.tm){for(const q in HR.tm)HR.s.remove(HR.tm[q]);HR.tm={}}g.scale.setScalar(.2);HR.g=g;HR.s.add(g);HR.t0=HR.clk.elapsedTime;
+ const g=new THREE.Group();ROOMB[k](g);if(!HOUSE.bt)ROOMX(g,k,HOUSE.lv||1);try{if(typeof prmRoom=='function')prmRoom(g,k,HOUSE)}catch(e){console.error(e)}if(HR.tm){for(const q in HR.tm)HR.s.remove(HR.tm[q]);HR.tm={}}g.scale.setScalar(.2);HR.g=g;HR.s.add(g);HR.t0=HR.clk.elapsedTime;
  let lk=null;if(HOUSE.own||ME)lk=lookMe();if(lk){const ch=charBuild(lk);ch.scale.setScalar(2.1*(lk.sc||1));const P={tidur:[1.9,.7],tamu:[-.9,2.0],dapur:[1.7,-.9],mandi:[-.3,1.0],masjid:[1.5,1.6],gereja:[1.3,1.5]}[k]||[0,1.5];ch.position.set(P[0],FLR,P[1]);ch.rotation.y=Math.PI/4;HR.ch=ch;HR.s.add(ch)}
  Object.keys(ROOMS).forEach(q=>{const bt=$('hr_'+q);if(bt)bt.classList.toggle('on',q==k)});const t=$('hsi');if(t)t.textContent=ROOMS[k].tx;rumahTamuRef()}
 function rumahLoop(){if(!HR||!HR.on)return;const dt=Math.min(HR.clk.getDelta(),.1),t=HR.clk.elapsedTime,e=Math.min(1,(t-HR.t0)/.45),k=1-Math.pow(1-e,3);
@@ -1135,7 +1135,8 @@ async function perintahKirim(k,d){if(!DBU())return false;try{const ts=Date.now()
 const CMD_SEEN=new Set();let cmdT=-1e9;
 async function perintahTarik(){if(!DBU()||!PUBK()||typeof S=='undefined'||!S||!S.bs)return;const n=performance.now();if(n-cmdT<20000)return;cmdT=n;const d=await dbGet('/perintah.json?orderBy=%22%24key%22&limitToLast=40');if(!d||typeof d!='object')return;
  for(const id of Object.keys(d).sort()){if(CMD_SEEN.has(id))continue;CMD_SEEN.add(id);const c=d[id]||{};let ok=false;try{ok=await verifyMsg('wpl-cmd|'+c.k+'|'+c.t+'|'+c.d,c.s)}catch(_){}if(!ok)continue;let x;try{x=JSON.parse(c.d)}catch(_){continue}
-  if(c.k=='monumen'){if(+c.t>((S.mon&&S.mon.ts)|0)){S.mon={t:String(x.t||'').slice(0,60),n:(Array.isArray(x.n)?x.n:[]).map(s=>String(s).slice(0,30)).slice(0,200),ts:+c.t};monPapan()}}
+  if(c.k=='monumen'){if(+c.t>(+(S.mon&&S.mon.ts)||0)){S.mon={t:String(x.t||'').slice(0,60),n:(Array.isArray(x.n)?x.n:[]).map(s=>String(s).slice(0,30)).slice(0,200),ts:+c.t};monPapan()}}
+  else if(c.k=='katalog'){if(typeof prmKatBersih=='function'&&+c.t>(+(S.kat&&S.kat.ts)||0))S.kat=prmKatBersih(x,+c.t)}
   else if(c.k=='bongkar'&&!OWNER&&+c.t>(GH.LOADED||0)){const b=S.bs.find(q=>q.x==x.x&&q.y==x.y&&q.t==x.t);if(b&&!b.o&&!BONGKAR_NO.includes(b.t))bongkarCore(b)}}}
 const BONGKAR_NO=['pusat','tugu','monumen','tanahpribadi','rumah','kavling'];
 async function monSimpan(){if(!OWNER)return;if(!(await ownerSah())){toast('🔒 Ditolak: kunci verifikasi Pak Bani tidak ditemukan di perangkat ini');return}
@@ -1253,10 +1254,10 @@ function lihatLot(x,y){hm(0);if(camMode)setCam(0);follow=false;auto=false;tg.x=w
 const TAMU_MAX=5;let PIN='',PRES={},hdT=-1e9,hpT=-1e9;
 const keyOf=v=>keyU(v.key||v.name);
 async function hadirKirim(force){if(!ME||!DBU()||!ME.v||typeof S=='undefined'||!S||!S.vil.includes(ME.v))return;const n=performance.now();if(!force&&n-hdT<4000)return;hdT=n;const p=ME.v.g.position;
- dbPut('/hadir/'+keyU(ME.u),{x:+p.x.toFixed(2),z:+p.z.toFixed(2),r:+ME.v.g.rotation.y.toFixed(2),t:Date.now(),n:String(nmShow()).slice(0,24),in:PIN||'',j:ME.jb?1:0,sk:ME.sk||'',sv:ME.sv||''})}
+ dbPut('/hadir/'+keyU(ME.u),{x:+p.x.toFixed(2),z:+p.z.toFixed(2),r:+ME.v.g.rotation.y.toFixed(2),t:Date.now(),n:String(nmShow()).slice(0,24),in:PIN||'',j:ME.jb?1:0,sk:ME.sk||'',sv:ME.sv||'',pe:(typeof prmPe=='function'?prmPe():'')})}
 function hadirTerap(k,e){const nm=k.replace(/,/g,'.');let v=S.vil.find(q=>keyOf(q)==k);if(!v&&S.vil.length<MAKS_WARGA){try{v=addVil(false,e.n||nm,nm,true,true);v.named=1;S.names.add(nm.toLowerCase())}catch(_){}}if(!v||v.bani||v.me)return;
  try{if((e.sk||'')!==(v.skid||''))charSwapRemote(v,e.sk||'',e.sv||'')}catch(_){}
- v.rem=1;v.rt=Date.now();v.rx=+e.x||0;v.rz=+e.z||0;if(e.in){v.inside=true;v.insideT=Infinity;v.g.visible=false}else if(v.inside&&v.insideT===Infinity){v.inside=false;v.g.visible=true}}
+ v.pes=String(e.pe||'').slice(0,150);v.rem=1;v.rt=Date.now();v.rx=+e.x||0;v.rz=+e.z||0;if(e.in){v.inside=true;v.insideT=Infinity;v.g.visible=false}else if(v.inside&&v.insideT===Infinity){v.inside=false;v.g.visible=true}}
 async function hadirTarik(force){if(!DBU()||typeof S=='undefined'||!S||!S.vil)return;const n=performance.now();if(!force&&n-hpT<4000)return;hpT=n;const d=await dbGet('/hadir.json');if(!d||typeof d!='object')return;const now=Date.now(),me=ME?keyU(ME.u):'';PRES={};
  for(const k of Object.keys(d)){const e=d[k];if(!e||k==me||now-(+e.t||0)>25000)continue;PRES[k]=e;try{hadirTerap(k,e)}catch(_){}}
  S.vil.forEach(v=>{if(v.rem&&!PRES[keyOf(v)]){v.rem=0;if(v.inside&&v.insideT===Infinity){v.inside=false;v.g.visible=true}}});if(HR&&HOUSE)rumahTamuRef()}
@@ -1338,7 +1339,7 @@ const benchWorld=i=>{const c=PZ.bench[i];return[wx(PZ0+c[0]),wx(PZ0+c[1])]};
 const benchRot=i=>[0,Math.PI/2,Math.PI,-Math.PI/2][PZ.bench[i][2]];
 function benchAccess(i){const[cx,cy]=PZ.bench[i],d=[cx,11-cx,cy,11-cy],m=Math.min(...d),k=d.indexOf(m);return k==0?[PZ0-1,PZ0+cy]:k==1?[PZ0+12,PZ0+cy]:k==2?[PZ0+cx,PZ0-1]:[PZ0+cx,PZ0+12]}
 function plazaPush(p){const cx=cellOf(p.x),cy=cellOf(p.z);if(!inPlaza(cx,cy))return;if(Math.abs(p.x)>=Math.abs(p.z))p.x=(p.x<0?-1:1)*6.6;else p.z=(p.z<0?-1:1)*6.6}
-function benchPilih(v){if(!S.bs.some(b=>b.t=='pusat'&&b.st=='done'))return false;const fr=[];PZ.bench.forEach((_,i)=>{const o=BENCH_OCC[i];if(!o||!S.vil.includes(o)||o.bench!==i)fr.push(i)});if(!fr.length)return false;const i=fr[Math.random()*fr.length|0],a=benchAccess(i);if(blk[a[0]]&&blk[a[0]][a[1]])return false;if(!goTo(v,a[0],a[1]))return false;BENCH_OCC[i]=v;v.bench=i;v.act='bench';return true}
+function benchPilih(v){if(v.g.userData.lift)return false;if(!S.bs.some(b=>b.t=='pusat'&&b.st=='done'))return false;const fr=[];PZ.bench.forEach((_,i)=>{const o=BENCH_OCC[i];if(!o||!S.vil.includes(o)||o.bench!==i)fr.push(i)});if(!fr.length)return false;const i=fr[Math.random()*fr.length|0],a=benchAccess(i);if(blk[a[0]]&&blk[a[0]][a[1]])return false;if(!goTo(v,a[0],a[1]))return false;BENCH_OCC[i]=v;v.bench=i;v.act='bench';return true}
 MK.pusat=(g,i)=>{const U=c=>(c+.5)/12-.5,q=1/12;
  B(g,1,.012,1,0xc7b898,0,.006,0,1);
  for(let a=0;a<12;a++)for(let b=0;b<12;b++)if((a+b)%2)B(g,q,.004,q,0xb5a584,U(a),.014,U(b),1);
@@ -1472,7 +1473,7 @@ const PAK_DM=[[1000,5],[10000,50],[25000,135],[50000,280],[100000,580],[250000,1
 function dmSalin(){try{navigator.clipboard.writeText(ME.u)}catch(_){}toast('ID disalin: '+ME.u)}
 function dmBayar(i){const p=PAK_DM[i];if(!p||!ME)return;ME.dp={r:p[0],d:p[1],t:Date.now()};meSave();try{window.open(SAWERIA,'_blank')}catch(_){}toast('Bayar '+rp(p[0])+' di Saweria, lalu kirim bukti ke IG');hmDiamond()}
 function hmDiamond(){if(!ME)return;HM.scr='dm';const dp=ME.dp;
- hmSub('💎 Toko Diamond',`<div class="rw tot"><span>💎 Diamond kamu</span><b>${ME.dm|0}</b></div><div class="rw"><span>ID Player kamu<small>Tulis ID ini di pesan Saweria dan di bukti pembayaran</small></span><b>${esc(ME.u)}</b></div><button onclick="dmSalin()">📋 Salin ID Player</button>`+PAK_DM.map((p,i)=>`<div class="rw"><span>💎 ${p[1]} Diamond<small>${rp(p[0])}${p[1]>p[0]/200?' • bonus '+Math.round((p[1]/(p[0]/200)-1)*100)+'%':''}</small></span><button class="btn" onclick="dmBayar(${i})">Beli ${rp(p[0])}</button></div>`).join('')
+ hmSub('💎 Toko Diamond',`<div class="rw tot"><span>💎 Diamond kamu</span><b>${ME.dm|0}</b></div><div class="rw"><span>ID Player kamu<small>Tulis ID ini di pesan Saweria dan di bukti pembayaran</small></span><b>${esc(ME.u)}</b></div><button onclick="dmSalin()">📋 Salin ID Player</button><button class="btn" onclick="prmOpen()">🛍️ Belanja di Toko Premium</button>`+PAK_DM.map((p,i)=>`<div class="rw"><span>💎 ${p[1]} Diamond<small>${rp(p[0])}${p[1]>p[0]/200?' • bonus '+Math.round((p[1]/(p[0]/200)-1)*100)+'%':''}</small></span><button class="btn" onclick="dmBayar(${i})">Beli ${rp(p[0])}</button></div>`).join('')
  +`<div class="ms"><div><b>Cara top-up</b><small>1) Ketuk Beli lalu bayar di Saweria (${SAWERIA.replace('https://','')}). Tulis ID Player kamu di pesan.<br>2) <b>Wajib kirim bukti pembayaran ke Instagram @desapulaulangit.</b><br>3) Pak Bani mengirim diamond ke akunmu. Diamond masuk otomatis dalam maksimal 30 detik setelah dikirim.</small>${dp?`<small>Pembelian terakhir: ${rp(dp.r)} = ${dp.d} diamond (menunggu bukti dan pengiriman)</small>`:''}</div></div><a class="btn" style="text-align:center;padding:11px;border-radius:10px;background:#2f9a4a;color:#fff;text-decoration:none;display:block" href="${IGLINK}" target="_blank" rel="noopener">💬 Kirim bukti ke @desapulaulangit</a>`,'dm')}
 let dmT=-1e9;
 async function diamondTarik(){if(!ME||!DBU())return;const n=performance.now();if(n-dmT<30000)return;dmT=n;if(!PUBK())return;const key=keyU(ME.u),d=await dbGet('/diamond/'+encodeURIComponent(key)+'.json');if(!d||typeof d!='object')return;ME.dg=ME.dg||[];let tot=0;
@@ -1499,16 +1500,17 @@ function hmSkin(t){if(!ME){kartu(1);toast('Buat 🪪 kartu warga dulu supaya pun
   const id0=skId(s,'f');
   return`<div class="sk${on?' on':''}"><div class="sim" style="--rc:${r[1]}" data-em="${EM[s.r]||'🙂'}"><img src="${skSrc(id0,0)}" data-id="${id0}" data-i="0" alt="" loading="lazy" onerror="skinErr(this)"><span class="rr" style="background:${r[1]}">${r[0]}</span></div><b class="sn">${esc(s.n)}</b><div class="spr">💎 ${s.p}${has?' • Dimiliki':''}</div>${dn?'<small id="dnr">Eksklusif: hanya 1 orang</small>':''}${ac}</div>`};
  const list=SKT=='bp'?(ME.bp||[]).map(i=>SKN_BY[i]).filter(Boolean):SKN.filter(s=>s.g==SKT||(s.id=='donatur'&&SKT!='bp'));
- hmSub('🎒 Skin & Ransel',`<div class="rw tot"><span>💎 Diamond</span><b>${ME.dm|0}</b></div><div class="g2">${tab('f','👧 Cewe')}${tab('m','👦 Cowo')}</div><div class="g2">${tab('bp','🎒 Ransel ('+(ME.bp||[]).length+')')}<button onclick="hmDiamond()">💎 Top up</button></div><div class="g2"><button onclick="hm(0);lihatKu()">👁 Lihat karakterku</button>${ME.sk?'<button onclick="skinPakai(\'\')">🧍 Lepas skin</button>':'<span></span>'}</div><div class="skg">${list.map(card).join('')||'<small>Ransel kosong. Beli skin di tab Cewe atau Cowo.</small>'}</div><small>Ketuk <b>Pakai</b>: karakter di peta langsung berganti dan skin tetap terpakai setelah game dimuat ulang.</small>`,'skin');
+ hmSub('🎒 Skin & Ransel',`<div class="rw tot"><span>💎 Diamond</span><b>${ME.dm|0}</b></div><button class="btn" onclick="prmOpen('skin')">🛍️ Buka TOKO PREMIUM</button><div class="g2">${tab('f','👧 Cewe')}${tab('m','👦 Cowo')}</div><div class="g2">${tab('bp','🎒 Ransel ('+(ME.bp||[]).length+')')}<button onclick="hmDiamond()">💎 Top up</button></div><div class="g2"><button onclick="hm(0);lihatKu()">👁 Lihat karakterku</button>${ME.sk?'<button onclick="skinPakai(\'\')">🧍 Lepas skin</button>':'<span></span>'}</div><div class="skg">${list.map(card).join('')||'<small>Ransel kosong. Beli skin di tab Cewe atau Cowo.</small>'}</div><small>Ketuk <b>Pakai</b>: karakter di peta langsung berganti dan skin tetap terpakai setelah game dimuat ulang.</small>`,'skin');
  if(DBU())dbGet('/donatur/abadi.json').then(d=>{const e=$('dnr');if(e&&d&&d.u)e.textContent='Dimiliki oleh @'+String(d.u).replace(/,/g,'.')})}
 function skinPakai(id,v){if(!ME)return;if(id&&!(ME.bp||[]).includes(id)){toast('Beli skin ini dulu');return}ME.sk=id||'';ME.sv=id=='donatur'?(v||ME.sv||'f'):'';meSave();
  let ok=true;try{kusTerap(1)}catch(e){console.error(e);ok=false}
  try{hadirKirim(true)}catch(_){}
- toast(!ok?'⚠️ Skin tersimpan, tetapi karakter belum bisa ditampilkan':id?'✨ Skin dipakai: '+SKN_BY[id].n:'🧍 Skin dilepas');hmSkin()}
+ toast(!ok?'⚠️ Skin tersimpan, tetapi karakter belum bisa ditampilkan':id?'✨ Skin dipakai: '+SKN_BY[id].n:'🧍 Skin dilepas');skinRefresh()}
+function skinRefresh(){if(typeof PS!='undefined'&&PS.open)prmRender();else hmSkin()}
 function skinBeli(id){const s=SKN_BY[id];if(!ME||!s)return;if((ME.bp||[]).includes(id)){toast('Sudah ada di ransel');return}if((ME.dm|0)<s.p){toast('💎 Diamond kurang: butuh '+s.p+', kamu punya '+(ME.dm|0)+'. Top up di Toko Diamond.');return}
  ME.dm-=s.p;ME.bp=(ME.bp||[]).concat(id);meSave();toast('🎒 '+s.n+' masuk ransel');skinPakai(id)}
 async function donaturKlaim(v){if(!ME)return;if(!DBU()){toast('Donatur Abadi butuh database Firebase (PAJAK_DB)');return}if((ME.dm|0)<5000){toast('💎 Diamond kurang: butuh 5.000, kamu punya '+(ME.dm|0));return}if((ME.bp||[]).includes('donatur'))return;
- const ok=await dbPut('/donatur/abadi',{u:keyU(ME.u),v,t:Date.now()});if(!ok){toast('👑 Donatur Abadi sudah dimiliki pemain lain');hmSkin();return}ME.dm-=5000;ME.bp=(ME.bp||[]).concat('donatur');meSave();toast('👑 Kamu Donatur Abadi!');skinPakai('donatur',v)}
+ const ok=await dbPut('/donatur/abadi',{u:keyU(ME.u),v,t:Date.now()});if(!ok){toast('👑 Donatur Abadi sudah dimiliki pemain lain');skinRefresh();return}ME.dm-=5000;ME.bp=(ME.bp||[]).concat('donatur');meSave();toast('👑 Kamu Donatur Abadi!');skinPakai('donatur',v)}
 /* ====================== v5.2 • TAHAP D: pekerjaan dalam adegan 3D ====================== */
 let W3=null,W3L=[];
 const gnd=(g,c,w,d)=>bb(g,w||7,.2,d||7,c,0,-.2,0),tree=(g,x,z,s)=>{s=s||1;bb(g,.25*s,.9*s,.25*s,0x7a5a3a,x,0,z);bb(g,.9*s,.7*s,.9*s,0x3aa84a,x,.8*s,z);bb(g,.6*s,.5*s,.6*s,0x4cbf4a,x,1.3*s,z)},rock=(g,x,z,s,c)=>bb(g,.6*s,.4*s,.5*s,c||0x8a8f98,x,0,z),crate=(g,x,z,c)=>bb(g,.45,.35,.45,c||0xc9a15f,x,0,z);

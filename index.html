@@ -107,7 +107,7 @@
 (function(){
 var CDN='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
 function L(src,ok,bad){var e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=bad;document.head.appendChild(e)}
-function go(){function g(){L('game.js',null,null)}L('config.js',g,g)}
+function go(){function g(){L('game.js',function(){L('premium.js',null,null)},function(){})}L('config.js',g,g)}
 function fail(){var h=document.getElementById('hint');h.style.opacity=1;h.innerHTML='⚠️ three.js gagal dimuat.<br>Sambungkan internet sekali (setelah itu tersimpan di cache),<br>atau taruh <b>three.min.js</b> (r128) di folder <b>public/lib/</b>.'}
 function viaCDN(){if(window.THREE)return go();L(CDN,function(){window.THREE?go():fail()},fail)}
 L('lib/three.min.js',viaCDN,viaCDN);
