@@ -285,10 +285,11 @@ function perim(b,from){let best=null,bd=1e9;for(let i=-1;i<=b.w;i++)for(let j=-1
 function faceB(v,b){if(!b)return;v.g.rotation.y=Math.atan2(b.g.position.x-v.g.position.x,b.g.position.z-v.g.position.z)}
 function dest(v){const p=v.g.position,c=[cl(cellOf(p.x),0,N-1),cl(cellOf(p.z),0,N-1)],done=S.bs.filter(b=>b.st=='done');let act=null,ok=false;v.face=null;
 if(v.bani){const bk=done.find(b=>b.t=='balaikota');if(bk&&Math.random()<.6){const q=perim(bk,c);if(q&&goTo(v,q[0],q[1])){ok=true;act='look';v.face=bk}}}
+if(!ok&&!v.job&&Math.random()<(tm>.2&&tm<.9?.4:.06)&&benchPilih(v)){ok=true;act='bench'}
 const hsn=done.filter(b=>b.t=='rumah');if(!ok&&!v.bani&&hsn.length&&Math.random()<(tm>.52?.55:.1)){const b=hsn[Math.random()*hsn.length|0],q=perim(b,c);if(q&&goTo(v,q[0],q[1])){ok=true;act='enter';v.face=b}}
 if(!ok&&done.length&&Math.random()<(v.bani?.6:.5)){const b=done[Math.random()*done.length|0],q=perim(b,c);if(q&&goTo(v,q[0],q[1])){ok=true;act=ACT[b.t]||'look';v.face=b}}
 for(let i=0;i<12&&!ok;i++){const R2=v.bani?9:14,ox=v.bani?CX:c[0],oy=v.bani?CX:c[1],x=cl(Math.round(ox+(Math.random()*2-1)*R2),0,N-1),y=cl(Math.round(oy+(Math.random()*2-1)*R2),0,N-1);if(!blk[x][y])ok=goTo(v,x,y)}
-v.act=ok?act:null;v.wait=2+Math.random()*5}
+v.act=ok?act:null;if(!ok||act!='bench'){if(v.bench!=null&&BENCH_OCC[v.bench]===v)BENCH_OCC[v.bench]=null;v.bench=null}v.wait=2+Math.random()*5}
 function assign(b){const pool=S.vil.filter(v=>!v.bani&&!v.job&&!v.me).map(v=>[Math.hypot(cellOf(v.g.position.x)-b.x,cellOf(v.g.position.z)-b.y)+(v.occ?25:0)+(v.w&&v.w.c?60:0),v]).sort((a,c)=>a[0]-c[0]).slice(0,b.w*b.h>=4?3:2);
 b.ws=pool.map(q=>q[1]);b.ws.forEach(v=>{if(v.inside)keluarRumah(v);v.job=b;v.atJob=false;v.act=null;v.face=null;if(v.w){v.w.st='idle';v.w.c=0;v.w.t=0}v.g.userData.cr.visible=false;const q=perim(b,[cellOf(v.g.position.x),cellOf(v.g.position.z)]);if(!q||!goTo(v,q[0],q[1]))v.atJob=true})}
 function finish(b){scaffoldOff(b);b.st='done';b.g.scale.set(b.sc,b.sc,b.sc);if(b.mk){dyn.remove(b.mk);b.mk=null}b.ws.forEach(v=>{v.job=null;v.atJob=false;v.wait=1+Math.random()*2;payWage(v)});b.ws=[];burst(b.g.position,0xffe14d);log(`✅ ${DEF[b.t].n} selesai dibangun`,'#fff')}
@@ -340,7 +341,13 @@ else A0.rotation.x=A1.rotation.x=0;
 if(w.t>=(J.r?GDUR:PDUR)){A1.rotation.z=0;
  if(J.r){w.c=CARRY;u.cr.material=M(CRC[J.r]);u.cr.visible=true;const d=depot();if(d&&goTo(v,d[0],d[1])){w.s=d;w.st='back'}else{S.res[J.r]+=w.c;payWage(v);w.c=0;u.cr.visible=false;w.st='idle';w.t=1}}
  else{payWage(v);if(J.o)S.res[J.o[0]]+=J.o[1];w.t=0;if(Math.random()<.2){w.st='idle';w.t=.5}}}}
-function stepV(v,dt,t){const g=v.g,p=g.position,u=g.userData;if(v.inside){g.visible=false;if(v.insideT!=null&&v.insideT!==Infinity){v.insideT-=dt;if(v.insideT<=0)keluarRumah(v)}return}if(v.rem){const dx=v.rx-p.x,dz=v.rz-p.z,d=Math.hypot(dx,dz);if(Date.now()-v.rt>25000)v.rem=0;else{let mr=0;if(d>6){p.x=v.rx;p.z=v.rz}else if(d>.03){const st=Math.min(d,2*dt);p.x+=dx/d*st;p.z+=dz/d*st;g.rotation.y=Math.atan2(dx,dz);mr=1}const ww=mr?Math.sin(t*9+v.ph)*.6:0;u.L[0].rotation.x=ww;u.L[1].rotation.x=-ww;u.A[0].rotation.x=-ww;u.A[1].rotation.x=ww;u.A[0].rotation.z=u.A[1].rotation.z=0;if(u.fx)for(const f of u.fx)f(t,mr,ww);return}}let cx=cl(cellOf(p.x),0,N-1),cy=cl(cellOf(p.z),0,N-1);
+function stepV(v,dt,t){const g=v.g,p=g.position,u=g.userData;if(v.inside){g.visible=false;if(v.insideT!=null&&v.insideT!==Infinity){v.insideT-=dt;if(v.insideT<=0)keluarRumah(v)}return}if(v.rem){const dx=v.rx-p.x,dz=v.rz-p.z,d=Math.hypot(dx,dz);if(Date.now()-v.rt>25000)v.rem=0;else{let mr=0;if(d>6){p.x=v.rx;p.z=v.rz}else if(d>.03){const st=Math.min(d,2*dt);p.x+=dx/d*st;p.z+=dz/d*st;g.rotation.y=Math.atan2(dx,dz);mr=1}plazaPush(p);const ww=mr?Math.sin(t*9+v.ph)*.6:0;u.L[0].rotation.x=ww;u.L[1].rotation.x=-ww;u.A[0].rotation.x=-ww;u.A[1].rotation.x=ww;u.A[0].rotation.z=u.A[1].rotation.z=0;if(u.fx)for(const f of u.fx)f(t,mr,ww);return}}if(v.sit){const s=v.sit,b=benchWorld(v.bench),T=.9;s.t+=dt;if(v.job&&s.ph<2){s.ph=2;s.t=0}
+ const lerpP=k=>{p.x=s.from[0]+(b[0]-s.from[0])*k;p.z=s.from[1]+(b[1]-s.from[1])*k;p.y=.22*k+Math.sin(k*Math.PI)*.18};
+ if(s.ph==0){const k=Math.min(1,s.t/T);lerpP(k);g.rotation.y=benchRot(v.bench);u.L[0].rotation.x=u.L[1].rotation.x=-1.45*k;u.A[0].rotation.x=u.A[1].rotation.x=-.45*k;if(k>=1){s.ph=1;s.t=0;s.rest=8+Math.random()*18}}
+ else if(s.ph==1){p.x=b[0];p.z=b[1];p.y=.22;g.rotation.y=benchRot(v.bench);u.L[0].rotation.x=u.L[1].rotation.x=-1.45;u.A[0].rotation.x=-.45+Math.sin(t*1.3+v.ph)*.08;u.A[1].rotation.x=-.45;u.A[0].rotation.z=.05;u.A[1].rotation.z=-.05;if(s.t>s.rest){s.ph=2;s.t=0}}
+ else{const k=Math.min(1,s.t/T);lerpP(1-k);u.L[0].rotation.x=u.L[1].rotation.x=-1.45*(1-k);u.A[0].rotation.x=u.A[1].rotation.x=-.45*(1-k);if(k>=1){v.sit=null;if(BENCH_OCC[v.bench]===v)BENCH_OCC[v.bench]=null;v.bench=null;v.act=null;v.wait=1+Math.random()*2;p.y=0;u.A[0].rotation.z=u.A[1].rotation.z=0;p.x=s.from[0];p.z=s.from[1];if(v.job){const c0=[cellOf(p.x),cellOf(p.z)],q=perim(v.job,c0);if(!q||!goTo(v,q[0],q[1]))v.atJob=true}}}
+ if(u.fx)for(const f of u.fx)f(t,false,0);return}
+let cx=cl(cellOf(p.x),0,N-1),cy=cl(cellOf(p.z),0,N-1);
 if(blk[cx][cy]){unstuck(v,cx,cy);v.path=[];v.wait=.3}
 if(v.path.length&&blk[cellOf(v.path[0][0])][cellOf(v.path[0][1])]){const gl=v.goal;v.path=[];if(gl&&!blk[gl[0]][gl[1]])goTo(v,gl[0],gl[1])}
 let mv=false,w=0;
@@ -352,7 +359,7 @@ else{u.L[0].rotation.x=u.L[1].rotation.x=0;u.A[0].rotation.z=u.A[1].rotation.z=0
  if(v.enterB){const eb=v.enterB;v.enterB=null;masukRumah(v,eb);return}
  if(v.job){if(!v.atJob)v.atJob=true;if(v.job.st=='build'){u.A[0].rotation.x=-.4;u.A[1].rotation.x=-1.2+Math.sin(t*10+v.ph)*.9}else u.A[0].rotation.x=u.A[1].rotation.x=0}
  else if(v.occ)workStep(v,dt,t,u);
- else{const a=v.act;if(a=='enter'&&!v.inside){v.inside=true;v.insideT=6+Math.random()*18;g.visible=false;return}if(a=='farm'){u.A[0].rotation.x=-.9+Math.sin(t*3+v.ph)*.5;u.A[1].rotation.x=-.9-Math.sin(t*3+v.ph)*.5}
+ else{const a=v.act;if(a=='bench'&&v.bench!=null&&!v.sit&&!v.job){v.sit={ph:0,t:0,from:[p.x,p.z],rest:10};return}if(a=='enter'&&!v.inside){v.inside=true;v.insideT=6+Math.random()*18;g.visible=false;return}if(a=='farm'){u.A[0].rotation.x=-.9+Math.sin(t*3+v.ph)*.5;u.A[1].rotation.x=-.9-Math.sin(t*3+v.ph)*.5}
   else if(a=='shop'||a=='visit'){u.A[1].rotation.x=-2.7;u.A[1].rotation.z=Math.sin(t*6+v.ph)*.4;u.A[0].rotation.x=0}
   else u.A[0].rotation.x=u.A[1].rotation.x=0;
   v.wait-=dt;if(v.wait<=0)dest(v)}}
@@ -1325,7 +1332,13 @@ FNX.pusat=['⛲','Alun-alun pusat kota: duduk santai, bermain di taman bermain, 
 /* isi alun-alun (koordinat petak lokal 0..11). Tugu 2x2 persis di tengah (5,5); Monumen Supporter 2x2 di (8,2); jalur silang di kolom/baris 5-6 dibiarkan kosong */
 const PZ0=Math.round(CX-5.5),PZ={tree:[[1,1],[10,1],[1,10],[10,10],[2,3],[9,8]],bench:[[4,1,0],[7,1,0],[4,10,2],[7,10,2],[1,4,1],[1,7,1],[10,4,3],[10,7,3]],lamp:[[4,4],[7,4],[4,7],[7,7]],play:[[2,8],[3,8],[3,9]]};
 const PZ_TUGU=[PZ0+5,PZ0+5],PZ_MON=[PZ0+8,PZ0+2];
-function pusatBlok(x,y){for(const k of['tree','bench','lamp','play'])PZ[k].forEach(c=>{const a=x+c[0],b=y+c[1];if(a>=0&&b>=0&&a<N&&b<N)blk[a][b]=1})}
+function pusatBlok(x,y){for(let i=0;i<12;i++)for(let j=0;j<12;j++){const a=x+i,b=y+j;if(a>=0&&b>=0&&a<N&&b<N)blk[a][b]=1}}   // seluruh lantai alun-alun tertutup bagi pejalan kaki (jalan hanya lewat jalan keliling)
+const BENCH_OCC=[];
+const benchWorld=i=>{const c=PZ.bench[i];return[wx(PZ0+c[0]),wx(PZ0+c[1])]};
+const benchRot=i=>[0,Math.PI/2,Math.PI,-Math.PI/2][PZ.bench[i][2]];
+function benchAccess(i){const[cx,cy]=PZ.bench[i],d=[cx,11-cx,cy,11-cy],m=Math.min(...d),k=d.indexOf(m);return k==0?[PZ0-1,PZ0+cy]:k==1?[PZ0+12,PZ0+cy]:k==2?[PZ0+cx,PZ0-1]:[PZ0+cx,PZ0+12]}
+function plazaPush(p){const cx=cellOf(p.x),cy=cellOf(p.z);if(!inPlaza(cx,cy))return;if(Math.abs(p.x)>=Math.abs(p.z))p.x=(p.x<0?-1:1)*6.6;else p.z=(p.z<0?-1:1)*6.6}
+function benchPilih(v){if(!S.bs.some(b=>b.t=='pusat'&&b.st=='done'))return false;const fr=[];PZ.bench.forEach((_,i)=>{const o=BENCH_OCC[i];if(!o||!S.vil.includes(o)||o.bench!==i)fr.push(i)});if(!fr.length)return false;const i=fr[Math.random()*fr.length|0],a=benchAccess(i);if(blk[a[0]]&&blk[a[0]][a[1]])return false;if(!goTo(v,a[0],a[1]))return false;BENCH_OCC[i]=v;v.bench=i;v.act='bench';return true}
 MK.pusat=(g,i)=>{const U=c=>(c+.5)/12-.5,q=1/12;
  B(g,1,.012,1,0xc7b898,0,.006,0,1);
  for(let a=0;a<12;a++)for(let b=0;b<12;b++)if((a+b)%2)B(g,q,.004,q,0xb5a584,U(a),.014,U(b),1);
@@ -1356,7 +1369,7 @@ function pusatHtml(){return`<div class="g2"><button class="btn" onclick="bgAksi(
 function cariTempat(w,h,minD){let best=null,bd=1e9;for(let x=2;x<=N-w-2;x++)for(let y=2;y<=N-h-2;y++){const d=Math.hypot(x+w/2-N/2,y+h/2-N/2);if(d<minD||d>=bd)continue;let ok=true;for(let i=0;i<w&&ok;i++)for(let j=0;j<h;j++)if(blk[x+i][y+j]||kind[x+i][y+j]==3){ok=false;break}if(ok){bd=d;best=[x,y]}}return best}
 function pusatPastikan(){if(typeof S=='undefined'||!S||!S.bs)return;let ch=false;
  const has=(t,x,y)=>S.bs.some(b=>b.t==t&&b.x==x&&b.y==y);
- S.bs.filter(b=>(b.t=='pusat'&&(b.x!=PZ0||b.y!=PZ0))||(b.t=='tugu'&&(b.x!=PZ_TUGU[0]||b.y!=PZ_TUGU[1]))||(b.t=='monumen'&&(b.x!=PZ_MON[0]||b.y!=PZ_MON[1]))).forEach(b=>{dyn.remove(b.g);for(let i=0;i<b.w;i++)for(let j=0;j<b.h;j++)if(DEF[b.t].nb!=1)blk[b.x+i][b.y+j]=0;S.bs.splice(S.bs.indexOf(b),1)});
+ S.bs.filter(b=>(b.t=='pusat'&&(b.x!=PZ0||b.y!=PZ0))||(b.t=='tugu'&&(b.x!=PZ_TUGU[0]||b.y!=PZ_TUGU[1]))||(b.t=='monumen'&&(b.x!=PZ_MON[0]||b.y!=PZ_MON[1]))).forEach(b=>{dyn.remove(b.g);for(let i=0;i<b.w;i++)for(let j=0;j<b.h;j++)if(DEF[b.t].nb!=1||b.t=='pusat')blk[b.x+i][b.y+j]=0;S.bs.splice(S.bs.indexOf(b),1)});
  if(!has('pusat',PZ0,PZ0)){addB('pusat',PZ0,PZ0,true);ch=true}
  if(!has('tugu',PZ_TUGU[0],PZ_TUGU[1])){addB('tugu',PZ_TUGU[0],PZ_TUGU[1],true);ch=true}
  if(!has('monumen',PZ_MON[0],PZ_MON[1])){addB('monumen',PZ_MON[0],PZ_MON[1],true);ch=true}
