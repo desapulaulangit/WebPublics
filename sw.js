@@ -1,8 +1,8 @@
 /* Service worker: game bisa dibuka offline setelah pertama kali dimuat.
    File game memakai "jaringan dulu" (selalu versi terbaru saat online), cache hanya cadangan offline.
    Kalau mengubah ikon/manifest dan tidak muncul, naikkan VERSI. */
-const VERSI = 'wpl-v7-0';
-const INTI = ['./', 'index.html', 'style.css', 'config.js', 'game.js', 'premium.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-192.png', 'icons/maskable-512.png'];
+const VERSI = 'wpl-v8-0';
+const INTI = ['./', 'index.html', 'style.css', 'config.js', 'game.js', 'premium.js', 'kota.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-192.png', 'icons/maskable-512.png'];
 const THREE_CDN = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
 
 self.addEventListener('install', e => {
